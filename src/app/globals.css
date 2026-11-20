@@ -1,0 +1,90 @@
+@import "tailwindcss";
+
+:root {
+  --void: #040310;
+  --deep: #0a0824;
+  --nebula: #170f38;
+  --violet: #8457ff;
+  --violet-soft: #a98bff;
+  --aurora: #2dd4ff;
+  --magenta: #ff4fc3;
+  --lavender: #c9b6ff;
+  --starlight: #f5f3ff;
+  --muted: #9b93c2;
+  --line: rgba(245, 243, 255, 0.12);
+  --gradient-cosmic: linear-gradient(100deg, var(--violet), var(--aurora) 70%, var(--magenta) 130%);
+}
+
+@theme inline {
+  --color-void: var(--void);
+  --color-deep: var(--deep);
+  --color-nebula: var(--nebula);
+  --color-violet: var(--violet);
+  --color-violet-soft: var(--violet-soft);
+  --color-aurora: var(--aurora);
+  --color-magenta: var(--magenta);
+  --color-lavender: var(--lavender);
+  --color-starlight: var(--starlight);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --font-display: var(--font-space-grotesk);
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-space-mono);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--void);
+  color: var(--starlight);
+  font-family: var(--font-sans);
+}
+
+::selection {
+  background: var(--violet);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 2px solid var(--aurora);
+  outline-offset: 3px;
+}
+
+.text-gradient {
+  background: var(--gradient-cosmic);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.skip-link {
+  position: absolute;
+  top: -3rem;
+  left: 1rem;
+  z-index: 100;
+  background: var(--violet);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.85rem;
+  padding: 0.7rem 1.1rem;
+  border-radius: 6px;
+  transition: top 0.2s ease;
+}
+.skip-link:focus {
+  top: 1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
