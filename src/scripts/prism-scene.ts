@@ -32,6 +32,7 @@ import {
   Vector2,
   WebGLRenderTarget,
   HalfFloatType,
+  UnsignedByteType,
   WebGLRenderer,
 } from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
@@ -415,7 +416,12 @@ export async function createPrismScene(canvas: AnyCanvas, opts: SceneOptions): P
   // ------------------------------------------------------------ post: bloom
   // The composer draws into its own buffers, which have no antialiasing
   // unless asked: multisample them so the glass edges stay crisp.
-  const target = new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: opts.small ? 2 : 4 });
+  // Some GPUs cannot draw into half-float buffers, or cap multisampling:
+  // ask for what this one supports instead of failing silently.
+  const ext = renderer.extensions;
+  const halfFloat = ext.has("EXT_color_buffer_half_float") || ext.has("EXT_color_buffer_float");
+  const samples = Math.min(opts.small ? 2 : 4, renderer.capabilities.maxSamples || 0);
+  const target = new WebGLRenderTarget(1, 1, { type: halfFloat ? HalfFloatType : UnsignedByteType, samples });
   const composer = new EffectComposer(renderer, target);
   composer.addPass(new RenderPass(scene, camera));
   const bloom = new UnrealBloomPass(
@@ -424,7 +430,7 @@ export async function createPrismScene(canvas: AnyCanvas, opts: SceneOptions): P
     opts.small ? 0.28 : 0.4,
     opts.small ? 0.86 : 0.8,
   );
-  composer.addPass(bloom);
+  if (halfFloat) composer.addPass(bloom);
   composer.addPass(new OutputPass());
 
   // ------------------------------------------------------------ sizing

@@ -10,7 +10,7 @@ export type ToWorker =
   | { type: "scroll"; progress: number }
   | { type: "active"; on: boolean };
 
-export type FromWorker = { type: "ready" } | { type: "error" };
+export type FromWorker = { type: "ready" } | { type: "error"; message: string };
 
 let scene: PrismScene | null = null;
 // Messages that arrive while the scene is still being built are replayed after.
@@ -31,7 +31,8 @@ self.onmessage = async (e: MessageEvent<ToWorker>) => {
     scene = await createPrismScene(m.canvas, { ...m, cooperative: false });
     pending.splice(0).forEach(apply);
     (self as unknown as Worker).postMessage({ type: "ready" } satisfies FromWorker);
-  } catch {
-    (self as unknown as Worker).postMessage({ type: "error" } satisfies FromWorker);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    (self as unknown as Worker).postMessage({ type: "error", message } satisfies FromWorker);
   }
 };
