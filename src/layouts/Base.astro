@@ -4,7 +4,7 @@ import "@fontsource/jetbrains-mono/500.css";
 import "@fontsource/michroma/latin-400.css";
 import "../styles/global.css";
 import archivoWoff2 from "@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url";
-import { SITE_URL, identity, ui, t, type Lang } from "../data/content";
+import { SITE_URL, badges, identity, ui, t, type Lang } from "../data/content";
 
 interface Props {
   lang: Lang;
@@ -29,6 +29,14 @@ const person = {
   alumniOf: { "@type": "EducationalOrganization", name: "ESPIC Madagascar" },
   knowsLanguage: ["mg", "fr", "en"],
   sameAs: [identity.github],
+  hasCredential: badges.map((b) => ({
+    "@type": "EducationalOccupationalCredential",
+    name: b.name,
+    credentialCategory: "badge",
+    dateCreated: b.isoDate,
+    url: b.url,
+    recognizedBy: { "@type": "Organization", name: "Anthropic", url: "https://www.anthropic.com" },
+  })),
 };
 ---
 
