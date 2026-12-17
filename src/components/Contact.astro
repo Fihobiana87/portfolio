@@ -1,0 +1,185 @@
+---
+import { identity, ui, t, type Lang } from "../data/content";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const [user, domain] = identity.email.split("@");
+const channels = [
+  { label: "WhatsApp", value: identity.phone.display, href: identity.whatsapp, external: true },
+  { label: t(ui.phone, lang), value: identity.phone.display, href: identity.phone.href, external: false },
+  { label: "GitHub", value: "Fihobiana87", href: identity.github, external: true },
+  { label: "CV", value: t(ui.cv, lang), href: identity.cv, external: false, download: true },
+];
+---
+
+<section class="section contact" id="contact" aria-labelledby="contact-title">
+  <div class="contact__glow" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="label">{t(ui.contact, lang)}</p>
+    <h2 class="contact__title reveal" id="contact-title">{t(ui.contactTitle, lang)}</h2>
+    <p class="contact__lede">{t(ui.contactLede, lang)}</p>
+
+    <div class="mail reveal">
+      <a class="mail__link" href={`mailto:${identity.email}`}>
+        {user}<wbr />@{domain}
+      </a>
+      <button class="btn btn-ghost mail__copy" type="button" data-copy={identity.email} data-done={t(ui.copied, lang)} aria-label={t(ui.copyLabel, lang)}>
+        <span data-copy-text>{t(ui.copy, lang)}</span>
+      </button>
+      <span class="sr-only" role="status" aria-live="polite" data-copy-status></span>
+    </div>
+
+    <ul class="channels">
+      {
+        channels.map((c) => (
+          <li>
+            <a
+              href={c.href}
+              target={c.external ? "_blank" : undefined}
+              rel={c.external ? "noopener" : undefined}
+              download={c.download ? "" : undefined}
+            >
+              <span class="channels__label">{c.label}</span>
+              <span class="channels__value">
+                {c.value}
+                {c.external && <span class="sr-only"> {t(ui.newTab, lang)}</span>}
+                <span class="arrow" aria-hidden="true">{c.download ? "↓" : c.external ? "↗" : "→"}</span>
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<script>
+  for (const btn of document.querySelectorAll<HTMLButtonElement>("[data-copy]")) {
+    const text = btn.querySelector<HTMLElement>("[data-copy-text]")!;
+    const status = btn.parentElement?.querySelector<HTMLElement>("[data-copy-status]");
+    const initial = text.textContent;
+    let timer = 0;
+    btn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(btn.dataset.copy!);
+        text.textContent = btn.dataset.done!;
+        if (status) status.textContent = btn.dataset.done!;
+        clearTimeout(timer);
+        timer = window.setTimeout(() => {
+          text.textContent = initial;
+          if (status) status.textContent = "";
+        }, 1800);
+      } catch {
+        location.href = `mailto:${btn.dataset.copy}`;
+      }
+    });
+  }
+</script>
+
+<style>
+  .contact {
+    position: relative;
+    overflow: clip;
+    border-top: 1px solid var(--line);
+  }
+
+  .contact__glow {
+    position: absolute;
+    inset: auto -10% -60% 30%;
+    height: 120%;
+    background: radial-gradient(closest-side, rgb(124 77 255 / 0.18), transparent);
+    pointer-events: none;
+  }
+
+  .contact .wrap {
+    position: relative;
+  }
+
+  .contact__title {
+    margin-top: 20px;
+    font-size: clamp(2.75rem, 1rem + 6vw, 6.5rem);
+    font-weight: 640;
+    font-variation-settings: "wdth" 122;
+    letter-spacing: -0.045em;
+    line-height: 0.95;
+  }
+
+  .contact__lede {
+    margin-top: 20px;
+    max-width: 32rem;
+    color: var(--text-2);
+  }
+
+  .mail {
+    margin-top: clamp(40px, 6vw, 64px);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 24px;
+  }
+
+  .mail__link {
+    font-size: clamp(1.25rem, 0.6rem + 2.6vw, 2.6rem);
+    font-weight: 520;
+    font-variation-settings: "wdth" 100;
+    letter-spacing: -0.025em;
+    overflow-wrap: anywhere;
+    background: linear-gradient(var(--lilac), var(--lilac)) 0 100% / 0% 2px no-repeat;
+    padding-bottom: 4px;
+    transition: background-size 0.45s var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .mail__link:hover {
+      background-size: 100% 2px;
+    }
+  }
+
+  .mail__copy {
+    height: 40px;
+    padding-inline: 16px;
+    font-size: 0.875rem;
+  }
+
+  .channels {
+    margin-top: clamp(48px, 7vw, 80px);
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-top: 1px solid var(--line);
+  }
+
+  .channels a {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 20px 16px 20px 0;
+    height: 100%;
+    transition: color 0.2s var(--ease-out);
+  }
+
+  .channels__label {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-3);
+  }
+
+  .channels__value {
+    display: inline-flex;
+    gap: 8px;
+    font-weight: 540;
+  }
+
+  @media (max-width: 760px) {
+    .channels {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .channels li {
+      border-bottom: 1px solid var(--line);
+    }
+  }
+</style>

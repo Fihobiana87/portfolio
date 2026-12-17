@@ -1,0 +1,69 @@
+---
+import "@fontsource-variable/archivo/wdth.css";
+import "@fontsource/jetbrains-mono/500.css";
+import "@fontsource/michroma/latin-400.css";
+import "../styles/global.css";
+import archivoWoff2 from "@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url";
+import { SITE_URL, identity, ui, t, type Lang } from "../data/content";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const path = lang === "fr" ? "/" : "/en/";
+const canonical = new URL(path, SITE_URL).href;
+const title = t(ui.metaTitle, lang);
+const description = t(ui.metaDescription, lang);
+const ogImage = new URL(lang === "fr" ? "/og-fr.png" : "/og-en.png", SITE_URL).href;
+
+// Only facts that are on the page and in the CV.
+const person = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: identity.name,
+  url: SITE_URL,
+  email: `mailto:${identity.email}`,
+  jobTitle: t(identity.role, lang),
+  address: { "@type": "PostalAddress", addressCountry: "MG" },
+  alumniOf: { "@type": "EducationalOrganization", name: "ESPIC Madagascar" },
+  knowsLanguage: ["mg", "fr", "en"],
+  sameAs: [identity.github],
+};
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="fr" href={new URL("/", SITE_URL).href} />
+    <link rel="alternate" hreflang="en" href={new URL("/en/", SITE_URL).href} />
+    <link rel="alternate" hreflang="x-default" href={new URL("/", SITE_URL).href} />
+    <meta name="theme-color" content="#0b0a12" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href={archivoWoff2} as="font" type="font/woff2" crossorigin />
+
+    <meta property="og:type" content="profile" />
+    <meta property="og:site_name" content={identity.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content={lang === "fr" ? "fr_FR" : "en_US"} />
+    <meta property="profile:first_name" content={identity.first} />
+    <meta property="profile:last_name" content={identity.last} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script type="application/ld+json" set:html={JSON.stringify(person)} />
+  </head>
+  <body>
+    <a class="skip" href="#main">{t(ui.skip, lang)}</a>
+    <slot />
+  </body>
+</html>

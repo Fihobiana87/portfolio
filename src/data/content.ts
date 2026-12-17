@@ -1,0 +1,265 @@
+// Every fact on the site comes from one of three sources, and nothing else:
+// the CV in /public/cv, the first version of the site (commit b662baa), and
+// what Fihobiana confirmed in chat (Nuklear SEO internship, June–Dec 2026).
+// When a fact has no source (a date, a metric), it is left out.
+
+export type Lang = "fr" | "en";
+export type Bi = { fr: string; en: string };
+export const t = (b: Bi, lang: Lang) => b[lang];
+
+export const SITE_URL = "https://fihobiana.is-a.dev";
+
+export const identity = {
+  name: "Fihobiana Razafindraibe",
+  first: "Fihobiana",
+  last: "Razafindraibe",
+  role: { fr: "Marketing digital, commerce et IA", en: "Digital marketing, commerce and AI" } as Bi,
+  status: { fr: "Disponible pour projets", en: "Available for projects" } as Bi,
+  location: "Madagascar",
+  email: "razafindraibe.fihobiana877@gmail.com",
+  phone: { display: "+261 38 580 67 47", href: "tel:+261385806747" },
+  whatsapp: "https://wa.me/261385806747",
+  github: "https://github.com/Fihobiana87",
+  cv: "/cv/CV_RAZAFINDRAIBE.pdf",
+};
+
+export const hero = {
+  lede: {
+    fr: "Je conçois le produit, je crée son image et je pilote les campagnes qui le font connaître : un seul interlocuteur, de l'idée jusqu'au client.",
+    en: "I build the product, design its look and run the campaigns that get it noticed: one person to work with, from the idea to the customer.",
+  } as Bi,
+  beams: [
+    { fr: "Marketing", en: "Marketing" },
+    { fr: "Commerce", en: "Commerce" },
+    { fr: "IA", en: "AI" },
+  ] as Bi[],
+};
+
+export const profile = {
+  // The first sentence is from the first version of the site.
+  statement: {
+    fr: "Je regarde chaque projet dans son ensemble : l'idée, le marché, l'image. Je construis le produit, puis la façon de le présenter et de le vendre.",
+    en: "I look at every project as a whole: the idea, the market, the image. I build the product, then the way it is presented and sold.",
+  } as Bi,
+  portraitAlt: {
+    fr: "Portrait de Fihobiana Razafindraibe en costume sombre et chemise blanche",
+    en: "Portrait of Fihobiana Razafindraibe in a dark suit and white shirt",
+  } as Bi,
+  facts: [
+    {
+      label: { fr: "Formation", en: "Education" },
+      value: {
+        fr: "DTS Marketing digital et Commerce, ESPIC Madagascar (2025)",
+        en: "DTS in Digital Marketing and Commerce, ESPIC Madagascar (2025)",
+      },
+    },
+    {
+      label: { fr: "Marketing", en: "Marketing" },
+      value: {
+        fr: "SEO, campagnes Meta Ads, stratégie de contenu, réseaux sociaux",
+        en: "SEO, Meta Ads campaigns, content strategy, social media",
+      },
+    },
+    {
+      label: { fr: "Web", en: "Web" },
+      value: {
+        fr: "HTML, CSS, JavaScript, PHP, MySQL, Next.js, TypeScript",
+        en: "HTML, CSS, JavaScript, PHP, MySQL, Next.js, TypeScript",
+      },
+    },
+    {
+      label: { fr: "Design", en: "Design" },
+      value: { fr: "Création de visuels : Photoshop, Illustrator, Canva", en: "Visual design: Photoshop, Illustrator, Canva" },
+    },
+    {
+      label: { fr: "Langues", en: "Languages" },
+      value: {
+        fr: "Malagasy (maternelle), français (B2), anglais (A2)",
+        en: "Malagasy (native), French (B2), English (A2)",
+      },
+    },
+    {
+      label: { fr: "En dehors", en: "Outside work" },
+      value: { fr: "Scoutisme, football", en: "Scouting, football" },
+    },
+  ] as { label: Bi; value: Bi }[],
+};
+
+export type ProjectLink = { label: Bi; href: string };
+export type Project = {
+  slug: "nouvaka" | "dashboard-seo" | "madadocs" | "e-kata";
+  name: string;
+  kind: Bi;
+  summary: Bi;
+  detail?: Bi;
+  stack: string;
+  links?: ProjectLink[];
+  image?: "nouvaka" | "madadocs" | "ekata";
+  imageAlt?: Bi;
+};
+
+export const projects: Project[] = [
+  {
+    slug: "nouvaka",
+    name: "Nouvaka",
+    kind: { fr: "Plateforme SaaS · créée et lancée", en: "SaaS platform · created and launched" },
+    summary: {
+      fr: "On y crée un assistant IA (nom, ton, consignes) et on lui parle comme à un collègue, sans écrire de code.",
+      en: "You create an AI assistant (name, tone, instructions) and talk to it like a colleague, without writing code.",
+    },
+    detail: {
+      fr: "L'historique des conversations est conservé, et chaque compte a ses propres crédits et données. Les outils connectés et le paiement en ligne ne sont pas encore disponibles.",
+      en: "Conversation history is kept, and each account has its own credits and data. Connected tools and online payment are not available yet.",
+    },
+    stack: "Assistants IA · Produit · Branding",
+    links: [
+      { label: { fr: "Essayer la plateforme", en: "Try the platform" }, href: "https://nouvaka.razafindraibe-fihobiana877.workers.dev/" },
+      { label: { fr: "Site vitrine", en: "Marketing site" }, href: "https://nouvaka.great-site.net" },
+      { label: { fr: "Page Facebook", en: "Facebook page" }, href: "https://www.facebook.com/profile.php?id=61591811446305" },
+    ],
+    image: "nouvaka",
+    imageAlt: {
+      fr: "Page d'accueil de la plateforme Nouvaka",
+      en: "Nouvaka platform home page",
+    },
+  },
+  {
+    slug: "dashboard-seo",
+    name: "Dashboard SEO",
+    kind: { fr: "Stage SEO · Nuklear · 2026", en: "SEO internship · Nuklear · 2026" },
+    summary: {
+      fr: "Un rapport SEO mensuel qu'un dirigeant de TPE ou de PME peut lire en cinq minutes, écrit sans jargon.",
+      en: "A monthly SEO report a small-business owner can read in five minutes, written without jargon.",
+    },
+    detail: {
+      fr: "Le code est privé. L'outil fonctionne en développement mais n'est pas encore déployé publiquement.",
+      en: "The code is private. The tool works in development but is not publicly deployed yet.",
+    },
+    stack: "Next.js · TypeScript · Prisma · PostgreSQL · Google API",
+  },
+  {
+    slug: "madadocs",
+    name: "MadaDocs",
+    kind: { fr: "Application web · en ligne", en: "Web app · live" },
+    summary: {
+      fr: "On choisit un modèle malgache (CV, lettre, attestation, facture), on remplit les champs utiles et on télécharge le PDF. Aucun compte n'est demandé.",
+      en: "You pick a Malagasy template (CV, letter, certificate, invoice), fill in the fields that matter and download the PDF. No account is required.",
+    },
+    stack: "Formulaires dynamiques · Aperçu A4 · PDF",
+    links: [{ label: { fr: "Ouvrir MadaDocs", en: "Open MadaDocs" }, href: "https://madadocs.freedev.app/" }],
+    image: "madadocs",
+    imageAlt: {
+      fr: "Page d'accueil de MadaDocs : « Vos documents. Sans complication. »",
+      en: "MadaDocs home page: \"Your documents. Without the hassle.\"",
+    },
+  },
+  {
+    slug: "e-kata",
+    name: "E-Kata",
+    kind: { fr: "E-commerce · projet de fin d'année DTS · 2025", en: "E-commerce · DTS final-year project · 2025" },
+    summary: {
+      fr: "Une boutique en ligne avec catalogue, panier, suivi de commande, comptes clients et back-office d'administration.",
+      en: "An online store with a catalogue, cart, order tracking, customer accounts and an admin back-office.",
+    },
+    stack: "PHP · MySQL · MVC · JavaScript · Bootstrap",
+    image: "ekata",
+    imageAlt: {
+      fr: "Page d'accueil de la boutique E-Kata",
+      en: "E-Kata store home page",
+    },
+  },
+];
+
+export const visuals = [
+  { key: "ecreate", caption: "E-Create", sub: { fr: "Logo", en: "Logo" } as Bi, alt: { fr: "Logo E-Create : un livre ouvert et une plume", en: "E-Create logo: an open book and a quill" } as Bi },
+  { key: "nouvaka", caption: "Nouvaka", sub: { fr: "Visuel de campagne", en: "Campaign visual" } as Bi, alt: { fr: "Visuel Nouvaka « Automatisez. Respirez. Progressez. »", en: "Nouvaka visual \"Automate. Breathe. Progress.\"" } as Bi },
+  { key: "tourisme", caption: "Tourisme Challenge", sub: { fr: "Affiche", en: "Poster" } as Bi, alt: { fr: "Affiche de l'évènement Tourisme Challenge", en: "Tourisme Challenge event poster" } as Bi },
+] as const;
+
+export type Step = { period: Bi; title: Bi; place: string; kind: Bi; items?: Bi[] };
+
+// Most recent first.
+export const journey: Step[] = [
+  {
+    period: { fr: "Juin à déc. 2026", en: "Jun to Dec 2026" },
+    title: { fr: "Stagiaire SEO", en: "SEO intern" },
+    place: "Nuklear",
+    kind: { fr: "Stage", en: "Internship" },
+    items: [
+      { fr: "Gestion des campagnes Meta Ads de plusieurs clients", en: "Managed Meta Ads campaigns for several clients" },
+      { fr: "Création des visuels publicitaires", en: "Created the ad visuals" },
+      { fr: "Suivi et optimisation des campagnes", en: "Tracked and optimised the campaigns" },
+      { fr: "Conception du Dashboard SEO mensuel", en: "Built the monthly SEO Dashboard" },
+    ],
+  },
+  {
+    period: { fr: "Oct. 2025 à mars 2026", en: "Oct 2025 to Mar 2026" },
+    title: { fr: "Français, niveau avancé (B2)", en: "French, advanced level (B2)" },
+    place: "EPLF, Ankadimbahoaka",
+    kind: { fr: "Formation", en: "Education" },
+  },
+  {
+    period: { fr: "Juin 2025 à avr. 2026", en: "Jun 2025 to Apr 2026" },
+    title: { fr: "Serveur, service client", en: "Server, customer service" },
+    place: "Ma-tsiro Traiteur",
+    kind: { fr: "Emploi", en: "Job" },
+  },
+  {
+    period: { fr: "Mai 2025", en: "May 2025" },
+    title: { fr: "E-Kata, projet de fin d'année", en: "E-Kata, final-year project" },
+    place: "ESPIC Madagascar",
+    kind: { fr: "Projet", en: "Project" },
+  },
+  {
+    period: { fr: "Oct. 2023 à mai 2025", en: "Oct 2023 to May 2025" },
+    title: { fr: "DTS Marketing digital et Commerce", en: "DTS in Digital Marketing and Commerce" },
+    place: "ESPIC Madagascar, Ankazomanga",
+    kind: { fr: "Formation", en: "Education" },
+  },
+  {
+    period: { fr: "2020 à 2023", en: "2020 to 2023" },
+    title: { fr: "Baccalauréat série OSE", en: "Baccalaureate, OSE track" },
+    place: "LMAI, Ankadikely",
+    kind: { fr: "Formation", en: "Education" },
+  },
+];
+
+export const ui = {
+  skip: { fr: "Aller au contenu", en: "Skip to content" },
+  nav: { fr: "Navigation principale", en: "Main navigation" },
+  profile: { fr: "Profil", en: "Profile" },
+  projects: { fr: "Projets", en: "Projects" },
+  journey: { fr: "Parcours", en: "Journey" },
+  contact: { fr: "Contact", en: "Contact" },
+  seeProjects: { fr: "Voir les projets", en: "See the projects" },
+  getInTouch: { fr: "Me contacter", en: "Get in touch" },
+  otherLang: { fr: "English", en: "Français" },
+  otherLangLabel: { fr: "Read this page in English", en: "Lire cette page en français" },
+  projectsTitle: { fr: "Ce que j'ai construit", en: "What I've built" },
+  visualsTitle: { fr: "Visuels", en: "Visuals" },
+  journeyTitle: { fr: "Du bac au stage SEO", en: "From high school to an SEO internship" },
+  contactTitle: { fr: "Écrivez-moi.", en: "Write to me." },
+  contactLede: {
+    fr: "Pour un projet, un poste ou une question, écrivez-moi par e-mail ou sur WhatsApp.",
+    en: "For a project, a role or a question, write to me by email or on WhatsApp.",
+  },
+  copy: { fr: "Copier", en: "Copy" },
+  copied: { fr: "Copié", en: "Copied" },
+  copyLabel: { fr: "Copier l'adresse e-mail", en: "Copy the email address" },
+  cv: { fr: "CV (PDF)", en: "CV (PDF)" },
+  phone: { fr: "Téléphone", en: "Phone" },
+  newTab: { fr: "(nouvel onglet)", en: "(new tab)" },
+  top: { fr: "Haut de page", en: "Back to top" },
+  prismLabel: {
+    fr: "Prisme de verre en 3D traversé par trois faisceaux : marketing, commerce et IA",
+    en: "3D glass prism crossed by three beams: marketing, commerce and AI",
+  },
+  metaTitle: {
+    fr: "Fihobiana Razafindraibe | Marketing digital, commerce et IA",
+    en: "Fihobiana Razafindraibe | Digital marketing, commerce and AI",
+  },
+  metaDescription: {
+    fr: "Portfolio de Fihobiana Razafindraibe, à Madagascar : Nouvaka, MadaDocs, E-Kata, et un stage chez Nuklear (campagnes Meta Ads, visuels, dashboard SEO). Marketing digital, commerce et IA.",
+    en: "Portfolio of Fihobiana Razafindraibe, based in Madagascar: Nouvaka, MadaDocs, E-Kata, and an internship at Nuklear (Meta Ads campaigns, visuals, SEO dashboard). Digital marketing, commerce and AI.",
+  },
+};

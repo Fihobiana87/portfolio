@@ -1,0 +1,219 @@
+---
+import { ui, t, type Lang } from "../data/content";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const home = lang === "fr" ? "/" : "/en/";
+const other = lang === "fr" ? "/en/" : "/";
+const links = [
+  { id: "profil", label: ui.profile },
+  { id: "projets", label: ui.projects },
+  { id: "parcours", label: ui.journey },
+];
+---
+
+<header class="header" data-header>
+  <div class="header__inner">
+    <a class="mark" href={home} aria-label="Fihobiana Razafindraibe">
+      <span class="mark__word" aria-hidden="true">
+        FIHOBI<svg class="mark__tri" viewBox="0 0 10 9"><path d="M5 .5 9.5 8.5H.5Z" /></svg>N<svg
+          class="mark__tri mark__tri--prism"
+          viewBox="0 0 10 9"
+          ><defs
+            ><linearGradient id="mark-prism" x1="0" y1="0" x2="1" y2="1"
+              ><stop offset="0" stop-color="#e3d9ff"></stop><stop offset="1" stop-color="#7c4dff"></stop></linearGradient
+            ></defs
+          ><path d="M5 .5 9.5 8.5H.5Z" /></svg
+        >
+      </span>
+    </a>
+
+    <nav class="nav" aria-label={t(ui.nav, lang)}>
+      <ul>
+        {
+          links.map((l) => (
+            <li>
+              <a href={`#${l.id}`} data-nav={l.id}>
+                {t(l.label, lang)}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="header__end">
+      <a class="lang" href={other} hreflang={lang === "fr" ? "en" : "fr"} aria-label={t(ui.otherLangLabel, lang)}>
+        {lang === "fr" ? "EN" : "FR"}
+      </a>
+      <a class="btn btn-ghost header__cta" href="#contact">{t(ui.contact, lang)}</a>
+    </div>
+  </div>
+</header>
+
+<style>
+  .header {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 50;
+    padding-block: 14px;
+    transition:
+      background-color 0.3s var(--ease-out),
+      border-color 0.3s var(--ease-out);
+    border-bottom: 1px solid transparent;
+  }
+
+  .header.is-scrolled {
+    background: rgb(11 10 18 / 0.72);
+    border-bottom-color: var(--line);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+  }
+
+  .header__inner {
+    width: var(--page);
+    margin-inline: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  /* Wordmark: Michroma, with both A's drawn as triangles. The first is an
+     outline, the last is the hero's glass prism in violet. */
+  .mark {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .mark__word {
+    display: inline-flex;
+    align-items: baseline;
+    font-family: "Michroma", var(--font-sans);
+    font-size: 1rem;
+    letter-spacing: 0.06em;
+    line-height: 1;
+    color: var(--text);
+  }
+
+  .mark__tri {
+    width: 0.86em;
+    height: 0.72em;
+    margin-inline: 0.04em;
+    overflow: visible;
+  }
+
+  .mark__tri path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 0.8;
+  }
+
+  .mark__tri--prism path {
+    fill: url(#mark-prism);
+    stroke: url(#mark-prism);
+    stroke-linejoin: round;
+  }
+
+  .mark__tri--prism {
+    transition: transform 0.4s var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .mark:hover .mark__tri--prism {
+      transform: rotate(-8deg);
+    }
+  }
+
+  .nav ul {
+    display: flex;
+    gap: 4px;
+  }
+
+  .nav a {
+    display: block;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 0.9375rem;
+    color: var(--text-2);
+    transition: color 0.2s var(--ease-out);
+  }
+
+  .nav a[aria-current="true"] {
+    color: var(--text);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .nav a:hover {
+      color: var(--text);
+    }
+  }
+
+  .header__end {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .lang {
+    display: grid;
+    place-items: center;
+    min-width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--text-2);
+    transition: color 0.2s var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .lang:hover {
+      color: var(--text);
+    }
+  }
+
+  .header__cta {
+    height: 40px;
+    padding-inline: 18px;
+  }
+
+  @media (max-width: 760px) {
+    .nav {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const header = document.querySelector<HTMLElement>("[data-header]");
+  if (header) {
+    const sentinel = document.createElement("div");
+    sentinel.style.cssText = "position:absolute;top:0;height:24px;width:1px;pointer-events:none";
+    document.body.prepend(sentinel);
+    new IntersectionObserver(([entry]) => {
+      header.classList.toggle("is-scrolled", !entry.isIntersecting);
+    }).observe(sentinel);
+  }
+
+  // Mark the section in view in the nav.
+  const navLinks = new Map(
+    [...document.querySelectorAll<HTMLAnchorElement>("[data-nav]")].map((a) => [a.dataset.nav!, a]),
+  );
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        navLinks.forEach((a, id) => a.setAttribute("aria-current", String(id === e.target.id)));
+      }
+    },
+    { rootMargin: "-45% 0px -50% 0px" },
+  );
+  navLinks.forEach((_, id) => {
+    const el = document.getElementById(id);
+    if (el) io.observe(el);
+  });
+</script>
