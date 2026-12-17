@@ -1,0 +1,129 @@
+---
+import { Image } from "astro:assets";
+import portrait from "../assets/photo-hero.png";
+import { profile, ui, t, type Lang } from "../data/content";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+---
+
+<section class="section profile" id="profil" aria-labelledby="profile-title">
+  <div class="wrap profile__grid">
+    <figure class="portrait reveal">
+      <div class="portrait__halo" aria-hidden="true"></div>
+      <Image
+        src={portrait}
+        alt={t(profile.portraitAlt, lang)}
+        widths={[300, 443]}
+        sizes="(max-width: 900px) 70vw, 360px"
+        loading="lazy"
+        class="portrait__img"
+      />
+    </figure>
+
+    <div class="profile__body">
+      <h2 class="label" id="profile-title">{t(ui.profile, lang)}</h2>
+      <p class="profile__statement reveal">{t(profile.statement, lang)}</p>
+
+      <dl class="facts">
+        {
+          profile.facts.map((f) => (
+            <div class="fact reveal">
+              <dt>{t(f.label, lang)}</dt>
+              <dd>{t(f.value, lang)}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </div>
+</section>
+
+<style>
+  .profile__grid {
+    display: grid;
+    grid-template-columns: minmax(260px, 4fr) 7fr;
+    gap: clamp(40px, 7vw, 112px);
+    align-items: center;
+  }
+
+  .portrait {
+    position: relative;
+    justify-self: center;
+    width: min(100%, 360px);
+    aspect-ratio: 443 / 563;
+    border-radius: 999px 999px var(--radius) var(--radius);
+    overflow: hidden;
+    background: linear-gradient(180deg, var(--ink-3), var(--ink-2));
+    border: 1px solid var(--line);
+  }
+
+  .portrait__halo {
+    position: absolute;
+    inset: 18% -20% -10%;
+    background: radial-gradient(closest-side, rgb(124 77 255 / 0.55), transparent);
+    filter: blur(10px);
+  }
+
+  .portrait :global(.portrait__img) {
+    position: absolute;
+    inset: auto 0 0;
+    width: 100%;
+    height: auto;
+  }
+
+  .profile__statement {
+    margin-top: 20px;
+    font-size: clamp(1.5rem, 1rem + 1.7vw, 2.4rem);
+    font-weight: 500;
+    font-variation-settings: "wdth" 104;
+    line-height: 1.2;
+    letter-spacing: -0.022em;
+    text-wrap: pretty;
+  }
+
+  .facts {
+    margin-top: clamp(36px, 5vw, 56px);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 32px;
+    border-top: 1px solid var(--line);
+  }
+
+  .fact {
+    padding-block: 18px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .fact dt {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-3);
+  }
+
+  .fact dd {
+    margin-top: 6px;
+    color: var(--text-2);
+    font-size: 0.975rem;
+  }
+
+  @media (max-width: 900px) {
+    .profile__grid {
+      grid-template-columns: 1fr;
+    }
+
+    .portrait {
+      width: min(70vw, 300px);
+    }
+  }
+
+  @media (max-width: 560px) {
+    .facts {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

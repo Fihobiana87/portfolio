@@ -1,0 +1,41 @@
+---
+import { identity, ui, t, type Lang } from "../data/content";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+---
+
+<footer class="footer">
+  <div class="wrap footer__inner">
+    <p>© 2026 {identity.name}</p>
+    <a href="#main">{t(ui.top, lang)} <span class="arrow" aria-hidden="true">↑</span></a>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    border-top: 1px solid var(--line);
+    padding-block: 28px;
+    font-size: 0.875rem;
+    color: var(--text-3);
+  }
+
+  .footer__inner {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .footer a {
+    padding-block: 4px;
+    transition: color 0.2s var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .footer a:hover {
+      color: var(--text);
+    }
+  }
+</style>
