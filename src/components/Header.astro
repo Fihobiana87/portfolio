@@ -17,7 +17,17 @@ const links = [
 <header class="header" data-header>
   <div class="header__inner">
     <a class="mark" href={home} aria-label="Fihobiana Razafindraibe">
-      <span>Fiho</span><span class="mark__pill">biana</span>
+      <span class="mark__word" aria-hidden="true">
+        FIHOBI<svg class="mark__tri" viewBox="0 0 10 9"><path d="M5 .5 9.5 8.5H.5Z" /></svg>N<svg
+          class="mark__tri mark__tri--prism"
+          viewBox="0 0 10 9"
+          ><defs
+            ><linearGradient id="mark-prism" x1="0" y1="0" x2="1" y2="1"
+              ><stop offset="0" stop-color="#e3d9ff"></stop><stop offset="1" stop-color="#7c4dff"></stop></linearGradient
+            ></defs
+          ><path d="M5 .5 9.5 8.5H.5Z" /></svg
+        >
+      </span>
     </a>
 
     <nav class="nav" aria-label={t(ui.nav, lang)}>
@@ -71,21 +81,51 @@ const links = [
     gap: 24px;
   }
 
+  /* Wordmark: Michroma, with both A's drawn as triangles. The first is an
+     outline, the last is the hero's glass prism in violet. */
   .mark {
     display: inline-flex;
     align-items: center;
-    gap: 2px;
-    font-weight: 680;
-    font-variation-settings: "wdth" 112;
-    letter-spacing: -0.02em;
-    font-size: 1.0625rem;
+    min-height: 44px;
   }
 
-  .mark__pill {
-    padding: 1px 8px 2px;
-    border-radius: 7px;
-    background: var(--violet);
-    color: #fff;
+  .mark__word {
+    display: inline-flex;
+    align-items: baseline;
+    font-family: "Michroma", var(--font-sans);
+    font-size: 1rem;
+    letter-spacing: 0.06em;
+    line-height: 1;
+    color: var(--text);
+  }
+
+  .mark__tri {
+    width: 0.86em;
+    height: 0.72em;
+    margin-inline: 0.04em;
+    overflow: visible;
+  }
+
+  .mark__tri path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 0.8;
+  }
+
+  .mark__tri--prism path {
+    fill: url(#mark-prism);
+    stroke: url(#mark-prism);
+    stroke-linejoin: round;
+  }
+
+  .mark__tri--prism {
+    transition: transform 0.4s var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .mark:hover .mark__tri--prism {
+      transform: rotate(-8deg);
+    }
   }
 
   .nav ul {
