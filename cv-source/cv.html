@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<!-- Source of public/cv/CV_RAZAFINDRAIBE.pdf. Rebuild with: npm run cv -->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>CV Fihobiana Razafindraibe</title>
+<style>
+@font-face { font-family: "Archivo"; src: url(../node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2) format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; }
+@font-face { font-family: "Michroma"; src: url(../node_modules/@fontsource/michroma/files/michroma-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "JB Mono"; src: url(../node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-500-normal.woff2) format("woff2"); font-weight: 500; }
+
+@page { size: A4; margin: 0; }
+:root {
+  --paper: #fbfaff;
+  --ink: #17132a;
+  --ink-2: #4a4560;
+  --ink-3: #7a7590;
+  --violet: #7c4dff;
+  --deep: #2a1873;
+  --deeper: #1c0f52;
+  --lilac: #b9a4ff;
+  --mist: #f1ecff;
+  --line: #e3dcf7;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 210mm; height: 297mm; }
+body {
+  font-family: "Archivo", sans-serif;
+  font-size: 9.2pt;
+  line-height: 1.45;
+  color: var(--ink);
+  background: var(--paper);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+a { color: inherit; text-decoration: none; }
+.page {
+  width: 210mm; height: 297mm; overflow: hidden;
+  display: grid; grid-template-columns: 68mm 1fr;
+  position: relative;
+}
+
+/* ---------- Side column ---------- */
+.side {
+  position: relative;
+  background: linear-gradient(170deg, #2d1a7a 0%, var(--deeper) 62%, #150b3d 100%);
+  color: #ece8fb;
+  display: flex; flex-direction: column;
+  overflow: hidden;
+}
+.facets { position: absolute; inset: 0 0 auto 0; height: 120mm; width: 100%; }
+.portrait {
+  position: relative; height: 96mm;
+  display: flex; align-items: flex-end; justify-content: center;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, #000 74%, transparent 99%);
+}
+.portrait__prism {
+  position: absolute; left: 50%; bottom: 0; width: 64mm; height: 64mm;
+  transform: translateX(-50%);
+}
+.portrait img {
+  position: relative; width: 72mm; display: block;
+  margin-bottom: -44mm;
+  filter: drop-shadow(0 2mm 4mm rgba(10, 4, 40, .45));
+}
+
+
+.side__body { position: relative; padding: 6mm 7mm 7mm 8mm; display: flex; flex-direction: column; gap: 5.2mm; flex: 1; }
+.side h2 {
+  font-family: "JB Mono", monospace; font-weight: 500; font-size: 6.6pt;
+  letter-spacing: .07em; text-transform: uppercase; color: var(--lilac);
+  display: flex; align-items: center; gap: 2mm; margin-bottom: 2.2mm;
+}
+.side h2::before {
+  content: ""; width: 2.3mm; height: 2mm; background: var(--lilac);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.contact { list-style: none; display: grid; gap: 1.5mm; font-size: 8.2pt; }
+.contact li { display: grid; grid-template-columns: 12mm 1fr; align-items: baseline; }
+.contact .k { font-family: "JB Mono", monospace; font-size: 6.2pt; color: #a99fd4; letter-spacing: .04em; }
+.contact a, .contact span.v { color: #fff; }
+
+.skills { display: grid; gap: 2.4mm; }
+.skills dt { font-weight: 650; font-size: 8.2pt; color: #fff; font-stretch: 105%; }
+.skills dd { font-size: 8pt; color: #cfc8ec; line-height: 1.4; }
+
+.langs { list-style: none; display: grid; gap: 1.8mm; font-size: 8.2pt; }
+.langs li { display: flex; justify-content: space-between; align-items: center; }
+.langs small { font-family: "JB Mono", monospace; font-size: 6.2pt; color: #a99fd4; margin-left: 1.2mm; }
+.meter { display: flex; gap: .9mm; }
+.meter i { width: 2.6mm; height: 2.3mm; clip-path: polygon(50% 0, 100% 100%, 0 100%); background: rgba(185, 164, 255, .22); }
+.meter i.on { background: var(--lilac); }
+
+.qr {
+  margin-top: auto; display: grid; grid-template-columns: 17mm 1fr; gap: 3mm; align-items: center;
+}
+.qr__tile { background: #fff; border-radius: 2mm; padding: 1.6mm; }
+.qr__tile img { width: 100%; display: block; }
+.qr p { font-size: 7.6pt; color: #cfc8ec; line-height: 1.35; }
+.qr b { display: block; color: #fff; font-weight: 650; font-size: 8.2pt; }
+
+/* ---------- Main column ---------- */
+.main { position: relative; padding: 13mm 13mm 10mm 11mm; display: flex; flex-direction: column; }
+.glow {
+  position: absolute; top: -40mm; right: -40mm; width: 120mm; height: 120mm; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(185, 164, 255, .38), rgba(185, 164, 255, 0));
+  pointer-events: none;
+}
+.corner { position: absolute; top: 0; right: 0; width: 34mm; height: 34mm; }
+.status {
+  position: relative; align-self: flex-start;
+  font-family: "JB Mono", monospace; font-size: 6.6pt; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--deep); background: var(--mist); border: .25mm solid var(--line);
+  border-radius: 10mm; padding: 1.1mm 3mm 1.1mm 2.4mm; display: flex; align-items: center; gap: 1.8mm;
+}
+.status::before { content: ""; width: 1.8mm; height: 1.8mm; border-radius: 50%; background: var(--violet); box-shadow: 0 0 0 .8mm rgba(124, 77, 255, .18); }
+h1 { position: relative; margin-top: 5mm; font-family: "Michroma", sans-serif; font-weight: 400; line-height: 1.05; letter-spacing: .02em; }
+h1 .first { display: block; font-size: 25pt; color: var(--ink); }
+h1 .last { display: block; font-size: 15.4pt; color: var(--violet); letter-spacing: .07em; margin-top: 1.6mm; }
+.role {
+  position: relative; margin-top: 4mm; display: flex; gap: 2.2mm; align-items: center;
+  font-family: "JB Mono", monospace; font-size: 7.4pt; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2);
+}
+.role i { width: 1.8mm; height: 1.6mm; background: var(--violet); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.lede {
+  position: relative; margin-top: 4.6mm; font-size: 11.4pt; line-height: 1.38; font-stretch: 96%;
+  color: var(--ink); max-width: 122mm; font-weight: 450; text-wrap: pretty;
+}
+.lede em { font-style: normal; color: var(--deep); font-weight: 650; }
+
+section { margin-top: 8.6mm; }
+.main h2 {
+  display: flex; align-items: center; gap: 2.4mm; margin-bottom: 3.2mm;
+  font-family: "JB Mono", monospace; font-weight: 500; font-size: 7pt; letter-spacing: .07em; text-transform: uppercase; color: var(--deep);
+}
+.main h2::before { content: ""; width: 2.6mm; height: 2.3mm; background: var(--violet); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.main h2::after { content: ""; flex: 1; height: .25mm; background: var(--line); }
+
+.job { display: grid; grid-template-columns: 31mm 1fr; column-gap: 4mm; }
+.job + .job { margin-top: 4.4mm; }
+.when { font-family: "JB Mono", monospace; font-size: 6.8pt; color: var(--ink-3); padding-top: .9mm; line-height: 1.4; }
+.when b { display: block; font-weight: 500; color: var(--violet); letter-spacing: .06em; text-transform: uppercase; font-size: 6.2pt; margin-bottom: .4mm; }
+.job h3 { font-size: 10.2pt; font-weight: 700; font-stretch: 104%; line-height: 1.25; }
+.job h3 span { font-weight: 450; color: var(--ink-2); font-stretch: 100%; }
+.job ul { list-style: none; margin-top: 1.4mm; display: grid; gap: .9mm; }
+.job li { position: relative; padding-left: 3.6mm; color: var(--ink-2); }
+.job li::before { content: ""; position: absolute; left: 0; top: 1.5mm; width: 1.6mm; height: 1.4mm; background: var(--lilac); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.job p { margin-top: 1.2mm; color: var(--ink-2); }
+
+.projects { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
+.card {
+  position: relative; background: #fff; border: .25mm solid var(--line); border-radius: 2.6mm;
+  padding: 3.8mm 4mm 3.6mm; overflow: hidden;
+}
+.card::after { /* prism corner */
+  content: ""; position: absolute; top: 0; right: 0; width: 7mm; height: 7mm;
+  background: linear-gradient(135deg, #e3d9ff, var(--violet));
+  clip-path: polygon(100% 0, 100% 100%, 0 0);
+  opacity: .9;
+}
+.card .kind { font-family: "JB Mono", monospace; font-size: 6pt; letter-spacing: .08em; text-transform: uppercase; color: var(--violet); }
+.card h3 { font-size: 10.6pt; font-weight: 750; font-stretch: 108%; margin-top: .6mm; }
+.card p { margin-top: 1.2mm; color: var(--ink-2); font-size: 8.6pt; line-height: 1.38; }
+.card .meta { margin-top: 1.6mm; font-family: "JB Mono", monospace; font-size: 6.2pt; color: var(--ink-3); }
+.card .meta a { color: var(--deep); border-bottom: .2mm solid var(--lilac); }
+
+.edu { display: grid; gap: 3mm; }
+.edu .job + .job { margin-top: 0; }
+.edu h3 { font-size: 9.6pt; }
+.edu h3 span { display: block; font-size: 8.6pt; color: var(--ink-3); margin-top: .3mm; }
+
+.foot {
+  margin-top: auto; padding-top: 4mm; display: flex; justify-content: space-between; align-items: center;
+  font-family: "JB Mono", monospace; font-size: 6.2pt; color: var(--ink-3); letter-spacing: .04em;
+}
+.foot .tri { display: flex; gap: 1mm; }
+.foot .tri i { width: 2mm; height: 1.8mm; clip-path: polygon(50% 0, 100% 100%, 0 100%); background: var(--lilac); }
+.foot .tri i:nth-child(2) { background: var(--violet); }
+.foot .tri i:nth-child(3) { background: var(--deep); }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <aside class="side">
+    <svg class="facets" id="facets" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <div class="portrait">
+      <svg class="portrait__prism" viewBox="0 0 100 100" aria-hidden="true">
+        <defs>
+          <linearGradient id="pg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#efe8ff"/>
+            <stop offset=".55" stop-color="#b9a4ff"/>
+            <stop offset="1" stop-color="#7c4dff"/>
+          </linearGradient>
+          <linearGradient id="pg2" x1="1" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffffff" stop-opacity=".55"/>
+            <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <path d="M50 4 97 96H3Z" fill="url(#pg)"/>
+        <path d="M50 4 97 96H50Z" fill="#2a1873" opacity=".18"/>
+        <path d="M50 4 26 52 50 96Z" fill="url(#pg2)"/>
+      </svg>
+      <img src="../src/assets/photo-hero.png" alt="Fihobiana Razafindraibe">
+    </div>
+
+    <div class="side__body">
+      <div>
+        <h2>Contact</h2>
+        <ul class="contact">
+          <li><span class="k">Tél.</span><a href="tel:+261385806747">+261 38 580 67 47</a></li>
+          <li><span class="k">WhatsApp</span><a href="https://wa.me/261385806747">wa.me/261385806747</a></li>
+          <li><span class="k">E-mail</span><a href="mailto:razafindraibe.fihobiana877@gmail.com">razafindraibe.fihobiana877<br>@gmail.com</a></li>
+          <li><span class="k">GitHub</span><a href="https://github.com/Fihobiana87">github.com/Fihobiana87</a></li>
+          <li><span class="k">Adresse</span><span class="v">ANO 238 Antsampandrano, Madagascar</span></li>
+        </ul>
+      </div>
+
+      <div>
+        <h2>Compétences</h2>
+        <dl class="skills">
+          <div><dt>Marketing digital</dt><dd>SEO, campagnes Meta Ads, stratégie de contenu, réseaux sociaux</dd></div>
+          <div><dt>Développement web</dt><dd>HTML, CSS, JavaScript, PHP, MySQL, Next.js, TypeScript</dd></div>
+          <div><dt>Design graphique</dt><dd>Création de visuels : Photoshop, Illustrator, Canva</dd></div>
+          <div><dt>Savoir-être</dt><dd>Travail en équipe, sens du détail, esprit d'analyse</dd></div>
+        </dl>
+      </div>
+
+      <div>
+        <h2>Langues</h2>
+        <ul class="langs">
+          <li><span>Malagasy <small>maternelle</small></span><span class="meter"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></li>
+          <li><span>Français <small>B2</small></span><span class="meter"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></li>
+          <li><span>Anglais <small>A2</small></span><span class="meter"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span></li>
+        </ul>
+      </div>
+
+      <div>
+        <h2>En dehors</h2>
+        <p style="font-size:8.2pt;color:#cfc8ec">Scoutisme, football</p>
+      </div>
+
+      <a class="qr" href="https://fihobiana.is-a.dev">
+        <span class="qr__tile"><img src="qr.svg" alt=""></span>
+        <p><b>Portfolio</b>fihobiana.is-a.dev<br>Projets, visuels et captures</p>
+      </a>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="glow" aria-hidden="true"></div>
+    <svg class="corner" viewBox="0 0 34 34" aria-hidden="true">
+      <path d="M34 0V22L22 0Z" fill="#7c4dff" opacity=".9"/>
+      <path d="M22 0 34 22 13 10Z" fill="#b9a4ff" opacity=".55"/>
+      <path d="M13 10 34 22 26 34Z" fill="#e3d9ff" opacity=".7"/>
+    </svg>
+
+    <span class="status">Disponible pour projets</span>
+    <h1><span class="first">FIHOBIANA</span><span class="last">RAZAFINDRAIBE</span></h1>
+    <p class="role"><i></i>Marketing digital<i></i>Commerce<i></i>IA</p>
+    <p class="lede">Je conçois le produit, je crée son image et je pilote les campagnes qui le font connaître : <em>un seul interlocuteur, de l'idée jusqu'au client.</em></p>
+
+    <section>
+      <h2>Expérience</h2>
+      <div class="job">
+        <p class="when"><b>Stage</b>Juin à déc. 2026</p>
+        <div>
+          <h3>Stagiaire SEO <span>· Nuklear</span></h3>
+          <ul>
+            <li>Gestion des campagnes Meta Ads de plusieurs clients</li>
+            <li>Création des visuels publicitaires</li>
+            <li>Suivi et optimisation des campagnes</li>
+            <li>Conception du Dashboard SEO mensuel</li>
+          </ul>
+        </div>
+      </div>
+      <div class="job">
+        <p class="when"><b>Emploi</b>Juin 2025 à avr. 2026</p>
+        <div>
+          <h3>Serveur, service client <span>· Ma-tsiro Traiteur</span></h3>
+          <p>Accueil et service des clients, avec une approche chaleureuse qui donne envie de revenir.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Projets</h2>
+      <div class="projects">
+        <article class="card">
+          <p class="kind">Plateforme SaaS · créée et lancée</p>
+          <h3>Nouvaka</h3>
+          <p>On y crée un assistant IA (nom, ton, consignes) et on lui parle comme à un collègue, sans écrire de code.</p>
+          <p class="meta"><a href="https://nouvaka.great-site.net">nouvaka.great-site.net</a></p>
+        </article>
+        <article class="card">
+          <p class="kind">Stage SEO · Nuklear · 2026</p>
+          <h3>Dashboard SEO</h3>
+          <p>Un rapport SEO mensuel qu'un dirigeant de TPE ou de PME peut lire en cinq minutes, écrit sans jargon.</p>
+          <p class="meta">Next.js · TypeScript · PostgreSQL</p>
+        </article>
+        <article class="card">
+          <p class="kind">Application web · en ligne</p>
+          <h3>MadaDocs</h3>
+          <p>On choisit un modèle malgache (CV, lettre, attestation, facture), on remplit les champs et on télécharge le PDF.</p>
+          <p class="meta"><a href="https://madadocs.freedev.app/">madadocs.freedev.app</a></p>
+        </article>
+        <article class="card">
+          <p class="kind">Projet de fin d'année DTS · 2025</p>
+          <h3>E-Kata</h3>
+          <p>Une boutique en ligne avec catalogue, panier, suivi de commande, comptes clients et back-office.</p>
+          <p class="meta">PHP · MySQL · MVC · JavaScript</p>
+        </article>
+      </div>
+    </section>
+
+    <section>
+      <h2>Formation</h2>
+      <div class="edu">
+        <div class="job">
+          <p class="when">Oct. 2025 à mars 2026</p>
+          <h3>Français, niveau avancé (B2) <span>EPLF, Ankadimbahoaka</span></h3>
+        </div>
+        <div class="job">
+          <p class="when">Oct. 2023 à mai 2025</p>
+          <h3>DTS Marketing digital et Commerce <span>ESPIC Madagascar, Ankazomanga</span></h3>
+        </div>
+        <div class="job">
+          <p class="when">2020 à 2023</p>
+          <h3>Baccalauréat série OSE <span>LMAI, Ankadikely</span></h3>
+        </div>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <span>Fihobiana Razafindraibe · CV · décembre 2026</span>
+      <span class="tri"><i></i><i></i><i></i></span>
+    </footer>
+  </main>
+</div>
+
+<script>
+// Low-poly facets behind the portrait: a jittered triangle mesh, seeded so every render is identical.
+(function () {
+  const svg = document.getElementById("facets");
+  const W = 68, H = 120, cols = 5, rows = 9;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  let s = 7;
+  const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const pts = [];
+  for (let r = 0; r <= rows; r++) {
+    const row = [];
+    for (let c = 0; c <= cols; c++) {
+      const edgeX = c === 0 || c === cols, edgeY = r === 0 || r === rows;
+      const x = (c / cols) * W + (edgeX ? 0 : (rnd() - .5) * 8) + (r % 2 ? W / cols / 2 : 0) * (edgeX ? 0 : 1);
+      const y = (r / rows) * H + (edgeY ? 0 : (rnd() - .5) * 7);
+      row.push([Math.min(W, Math.max(0, x)), y]);
+    }
+    pts.push(row);
+  }
+  const ns = "http://www.w3.org/2000/svg";
+  const tri = (a, b, c) => {
+    const cy = (a[1] + b[1] + c[1]) / 3, cx = (a[0] + b[0] + c[0]) / 3;
+    const fade = Math.max(0, 1 - cy / H * 1.05);
+    const light = .05 + rnd() * .16 + (1 - cx / W) * .04;
+    const p = document.createElementNS(ns, "path");
+    p.setAttribute("d", `M${a}L${b}L${c}Z`);
+    p.setAttribute("fill", rnd() > .82 ? "#7c4dff" : "#b9a4ff");
+    p.setAttribute("fill-opacity", (light * fade).toFixed(3));
+    p.setAttribute("stroke", "#b9a4ff");
+    p.setAttribute("stroke-opacity", (.16 * fade).toFixed(3));
+    p.setAttribute("stroke-width", ".18");
+    svg.appendChild(p);
+  };
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    const a = pts[r][c], b = pts[r][c + 1], d = pts[r + 1][c], e = pts[r + 1][c + 1];
+    if ((r + c) % 2) { tri(a, b, e); tri(a, e, d); } else { tri(a, b, d); tri(b, e, d); }
+  }
+})();
+</script>
+</body>
+</html>
