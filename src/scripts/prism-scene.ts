@@ -30,6 +30,8 @@ import {
   SRGBColorSpace,
   type Texture,
   Vector2,
+  WebGLRenderTarget,
+  HalfFloatType,
   WebGLRenderer,
 } from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
@@ -66,7 +68,7 @@ const rgbaOf = (color: string) => {
  * Drawn in world units (1 unit = PX pixels), centred on the prism.
  */
 function backdropTexture(bw: number, bh: number) {
-  const PX = 48;
+  const PX = 64;
   const c = makeCanvas(bw * PX, bh * PX);
   const ctx = c.getContext("2d") as Ctx2D;
   const X = (u: number) => (u + bw / 2) * PX;
@@ -155,8 +157,8 @@ function flareTexture() {
   const ctx = c.getContext("2d") as Ctx2D;
   const m = S / 2;
   const core = ctx.createRadialGradient(m, m, 0, m, m, m);
-  core.addColorStop(0, "rgba(255, 255, 255, 1)");
-  core.addColorStop(0.08, "rgba(230, 220, 255, 0.85)");
+  core.addColorStop(0, "rgba(236, 228, 255, 0.8)");
+  core.addColorStop(0.08, "rgba(200, 182, 255, 0.5)");
   core.addColorStop(0.3, "rgba(150, 110, 255, 0.22)");
   core.addColorStop(1, "rgba(124, 77, 255, 0)");
   ctx.fillStyle = core;
@@ -237,14 +239,14 @@ function backdropMaterial(map: Texture) {
         vec2 g = p * 5.0 + vec2(t * 0.12, t * 0.04);
         vec2 id = floor(g);
         vec2 f = fract(g) - vec2(hash(id), hash(id + 7.31));
-        float mote = smoothstep(0.07, 0.0, length(f)) * step(0.86, hash(id + 3.17));
-        mote *= 0.5 + 0.5 * sin(t * 1.7 + hash(id + 1.9) * 6.283);
+        float mote = smoothstep(0.07, 0.0, length(f)) * step(0.94, hash(id + 3.17));
+        mote *= 0.35 + 0.65 * (0.5 + 0.5 * sin(t * 1.1 + hash(id + 1.9) * 6.283));
 
         float near = aura * aura;
         vec3 col = base * breathe;
         col += base * lit * pulse * 0.7;
         col += halo * near * (0.3 + 0.7 * dust) * 0.28;
-        col += vec3(0.82, 0.76, 1.0) * mote * near * 0.9;
+        col += vec3(0.82, 0.76, 1.0) * mote * near * 0.4;
         gl_FragColor = vec4(col, 1.0);
       }
     `,
@@ -304,6 +306,8 @@ export type SceneOptions = {
   height: number;
   dpr: number;
   reduced: boolean;
+  /** Phone-sized stage: lighter bloom and antialiasing. */
+  small: boolean;
   /** Yield between setup steps (main-thread fallback only). */
   cooperative: boolean;
 };
@@ -389,7 +393,7 @@ export async function createPrismScene(canvas: AnyCanvas, opts: SceneOptions): P
   rimLight.position.set(0.2, 2.2, -0.6);
   rig.add(entryLight, exitLight, rimLight);
 
-  // Points of light where the beams touch the glass.
+  // A soft point of light where the beams meet the glass.
   const flareTex = flareTexture();
   const flare = (x: number, y: number, size: number) => {
     const s = new Sprite(
@@ -400,13 +404,20 @@ export async function createPrismScene(canvas: AnyCanvas, opts: SceneOptions): P
     rig.add(s);
     return s;
   };
-  const entryFlare = flare(-0.62, 0.02, 0.5);
-  const exitFlare = flare(0.66, -0.02, 0.7);
+  const entryFlare = flare(-0.62, 0.02, 0.4);
 
   // ------------------------------------------------------------ post: bloom
-  const composer = new EffectComposer(renderer);
+  // The composer draws into its own buffers, which have no antialiasing
+  // unless asked: multisample them so the glass edges stay crisp.
+  const target = new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: opts.small ? 2 : 4 });
+  const composer = new EffectComposer(renderer, target);
   composer.addPass(new RenderPass(scene, camera));
-  const bloom = new UnrealBloomPass(new Vector2(opts.width, opts.height), 0.36, 0.42, 0.8);
+  const bloom = new UnrealBloomPass(
+    new Vector2(opts.width, opts.height),
+    opts.small ? 0.2 : 0.34,
+    opts.small ? 0.28 : 0.4,
+    opts.small ? 0.86 : 0.8,
+  );
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
 
@@ -416,6 +427,8 @@ export async function createPrismScene(canvas: AnyCanvas, opts: SceneOptions): P
     renderer.setSize(w, h, false);
     composer.setPixelRatio(opts.dpr);
     composer.setSize(w, h);
+    // On phones the glow is computed at half resolution: it is blurred anyway.
+    if (opts.small) bloom.setSize((w * opts.dpr) / 2, (h * opts.dpr) / 2);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     const halfH = Math.tan(MathUtils.degToRad(camera.fov / 2)) * camera.position.z;
@@ -448,10 +461,8 @@ export async function createPrismScene(canvas: AnyCanvas, opts: SceneOptions): P
     exitLight.intensity = 2.5 + b * 0.8;
     entryLight.position.y = 0.05 + Math.sin(idle * 0.5) * 0.25;
     exitLight.position.y = -0.1 + Math.cos(idle * 0.45) * 0.25;
-    entryFlare.scale.setScalar(0.5 + a * 0.06);
-    exitFlare.scale.setScalar(0.7 + b * 0.08);
-    entryFlare.material.opacity = 0.45 + a * 0.15;
-    exitFlare.material.opacity = 0.38 + b * 0.1;
+    entryFlare.scale.setScalar(0.4 + a * 0.04);
+    entryFlare.material.opacity = 0.3 + a * 0.08;
 
     composer.render();
   };
@@ -507,6 +518,7 @@ export async function createPrismScene(canvas: AnyCanvas, opts: SceneOptions): P
       envRT.dispose();
       pmrem.dispose();
       composer.dispose();
+      target.dispose();
       renderer.dispose();
     },
   };

@@ -37,7 +37,9 @@ function wire(stage: HTMLElement, sink: Sink) {
   sync();
 }
 
-const dprFor = () => Math.min(devicePixelRatio, matchMedia("(max-width: 900px)").matches ? 1.5 : 1.75);
+const isSmall = () => matchMedia("(max-width: 900px)").matches;
+// Sharpest image the GPU can comfortably hold: full 2x on desktop, 1.5x on phones.
+const dprFor = () => Math.min(devicePixelRatio, isSmall() ? 1.5 : 2);
 const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** Resolves once the first frame is on screen; rejects if WebGL fails. */
@@ -66,6 +68,7 @@ export function mountInWorker(canvas: HTMLCanvasElement, stage: HTMLElement): Pr
         width: stage.clientWidth,
         height: stage.clientHeight,
         dpr: dprFor(),
+        small: isSmall(),
         reduced: reducedMotion(),
       },
       [offscreen],
@@ -85,6 +88,7 @@ export async function mountOnMain(canvas: HTMLCanvasElement, stage: HTMLElement)
     width: stage.clientWidth,
     height: stage.clientHeight,
     dpr: dprFor(),
+    small: isSmall(),
     reduced: reducedMotion(),
     cooperative: true,
   });

@@ -4,7 +4,7 @@
 import { createPrismScene, type PrismScene } from "./prism-scene";
 
 export type ToWorker =
-  | { type: "init"; canvas: OffscreenCanvas; width: number; height: number; dpr: number; reduced: boolean }
+  | { type: "init"; canvas: OffscreenCanvas; width: number; height: number; dpr: number; reduced: boolean; small: boolean }
   | { type: "resize"; width: number; height: number }
   | { type: "pointer"; x: number; y: number }
   | { type: "scroll"; progress: number }
