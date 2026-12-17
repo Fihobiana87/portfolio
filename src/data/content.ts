@@ -25,8 +25,8 @@ export const identity = {
 
 export const hero = {
   lede: {
-    fr: "J'ai créé Nouvaka, une plateforme d'assistants IA, et MadaDocs, un générateur de documents malgaches. En stage SEO chez Nuklear de juin à décembre 2026.",
-    en: "I created Nouvaka, an AI-assistant platform, and MadaDocs, a Malagasy document generator. SEO intern at Nuklear from June to December 2026.",
+    fr: "Je conçois le produit, je crée son image et je pilote les campagnes qui le font connaître : un seul interlocuteur, de l'idée jusqu'au client.",
+    en: "I build the product, design its look and run the campaigns that get it noticed: one person to work with, from the idea to the customer.",
   } as Bi,
   beams: [
     { fr: "Marketing", en: "Marketing" },
@@ -56,8 +56,8 @@ export const profile = {
     {
       label: { fr: "Marketing", en: "Marketing" },
       value: {
-        fr: "SEO, stratégie de contenu, réseaux sociaux",
-        en: "SEO, content strategy, social media",
+        fr: "SEO, campagnes Meta Ads, stratégie de contenu, réseaux sociaux",
+        en: "SEO, Meta Ads campaigns, content strategy, social media",
       },
     },
     {
@@ -175,7 +175,7 @@ export const visuals = [
   { key: "tourisme", caption: "Tourisme Challenge", sub: { fr: "Affiche", en: "Poster" } as Bi, alt: { fr: "Affiche de l'évènement Tourisme Challenge", en: "Tourisme Challenge event poster" } as Bi },
 ] as const;
 
-export type Step = { period: Bi; title: Bi; place: string; kind: Bi };
+export type Step = { period: Bi; title: Bi; place: string; kind: Bi; items?: Bi[] };
 
 // Most recent first.
 export const journey: Step[] = [
@@ -184,6 +184,12 @@ export const journey: Step[] = [
     title: { fr: "Stagiaire SEO", en: "SEO intern" },
     place: "Nuklear",
     kind: { fr: "Stage", en: "Internship" },
+    items: [
+      { fr: "Gestion des campagnes Meta Ads de plusieurs clients", en: "Managed Meta Ads campaigns for several clients" },
+      { fr: "Création des visuels publicitaires", en: "Created the ad visuals" },
+      { fr: "Suivi et optimisation des campagnes", en: "Tracked and optimised the campaigns" },
+      { fr: "Conception du Dashboard SEO mensuel", en: "Built the monthly SEO Dashboard" },
+    ],
   },
   {
     period: { fr: "Oct. 2025 à mars 2026", en: "Oct 2025 to Mar 2026" },
@@ -252,7 +258,7 @@ export const ui = {
     en: "Fihobiana Razafindraibe | Digital marketing, commerce and AI",
   },
   metaDescription: {
-    fr: "Portfolio de Fihobiana Razafindraibe, à Madagascar : Nouvaka, MadaDocs, un dashboard SEO réalisé en stage chez Nuklear, E-Kata. Marketing digital, commerce et IA.",
-    en: "Portfolio of Fihobiana Razafindraibe, based in Madagascar: Nouvaka, MadaDocs, an SEO dashboard built during an internship at Nuklear, E-Kata. Digital marketing, commerce and AI.",
+    fr: "Portfolio de Fihobiana Razafindraibe, à Madagascar : Nouvaka, MadaDocs, E-Kata, et un stage chez Nuklear (campagnes Meta Ads, visuels, dashboard SEO). Marketing digital, commerce et IA.",
+    en: "Portfolio of Fihobiana Razafindraibe, based in Madagascar: Nouvaka, MadaDocs, E-Kata, and an internship at Nuklear (Meta Ads campaigns, visuals, SEO dashboard). Digital marketing, commerce and AI.",
   },
 };

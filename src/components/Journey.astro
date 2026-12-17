@@ -22,6 +22,13 @@ const { lang } = Astro.props;
             <div class="step__main">
               <h3 class="step__title">{t(s.title, lang)}</h3>
               <p class="step__place">{s.place}</p>
+              {s.items && (
+                <ul class="step__items">
+                  {s.items.map((it) => (
+                    <li>{t(it, lang)}</li>
+                  ))}
+                </ul>
+              )}
             </div>
             <p class="step__kind">{t(s.kind, lang)}</p>
           </li>
@@ -94,6 +101,29 @@ const { lang } = Astro.props;
     margin-top: 2px;
     color: var(--text-2);
     font-size: 0.9375rem;
+  }
+
+  .step__items {
+    margin-top: 12px;
+    display: grid;
+    gap: 6px;
+    font-size: 0.9375rem;
+    color: var(--text-2);
+  }
+
+  .step__items li {
+    position: relative;
+    padding-left: 18px;
+  }
+
+  .step__items li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.72em;
+    width: 8px;
+    height: 1px;
+    background: var(--lilac);
   }
 
   .step:first-child .step__period {
