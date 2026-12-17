@@ -84,11 +84,11 @@ a { color: inherit; text-decoration: none; }
 .meter i { width: 2.6mm; height: 2.3mm; clip-path: polygon(50% 0, 100% 100%, 0 100%); background: rgba(185, 164, 255, .22); }
 .meter i.on { background: var(--lilac); }
 
-.badges { list-style: none; display: grid; gap: 1.6mm; font-size: 8.2pt; }
-.badges li { display: flex; justify-content: space-between; align-items: baseline; gap: 2mm; }
-.badges a { color: #fff; border-bottom: .2mm solid rgba(185, 164, 255, .55); line-height: 1.3; }
-.badges small { font-family: "JB Mono", monospace; font-size: 6.2pt; color: #a99fd4; white-space: nowrap; }
-.badges__by { margin-top: 1.8mm; font-size: 7.2pt; color: #a99fd4; }
+.badges { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.4mm; }
+.badges li { display: grid; justify-items: center; gap: .8mm; }
+.badges img { width: 100%; display: block; }
+.badges small { font-family: "JB Mono", monospace; font-size: 6pt; color: #a99fd4; white-space: nowrap; }
+.badges__by { margin-top: 1.6mm; font-size: 7pt; color: #a99fd4; }
 
 .qr {
   margin-top: auto; display: grid; grid-template-columns: 17mm 1fr; gap: 3mm; align-items: center;
@@ -199,13 +199,13 @@ section { margin-top: 9.4mm; }
       </div>
 
       <div>
-        <h2>Badges IA</h2>
+        <h2>Badges maîtrise de l'IA</h2>
         <ul class="badges">
-          <li><a href="https://academy.claude.com/verify/192abb871cbcc7074b1644f3d89cb8a7">Claude 101</a><small>sept. 2026</small></li>
-          <li><a href="https://academy.claude.com/verify/8d21bd75baa742fb425c9ea05b4147dc">AI Fluency: Framework and foundations</a><small>sept. 2026</small></li>
-          <li><a href="https://academy.claude.com/verify/a258acd7323fb004d8954635fce677cc">AI Fluency for creative work</a><small>déc. 2026</small></li>
+          <li><a href="https://academy.claude.com/verify/192abb871cbcc7074b1644f3d89cb8a7"><img src="../src/assets/badges/claude-101.png" alt="Badge Claude 101"></a><small>sept. 2026</small></li>
+          <li><a href="https://academy.claude.com/verify/8d21bd75baa742fb425c9ea05b4147dc"><img src="../src/assets/badges/ai-fluency-foundations.png" alt="Badge AI Fluency: Framework and foundations"></a><small>sept. 2026</small></li>
+          <li><a href="https://academy.claude.com/verify/a258acd7323fb004d8954635fce677cc"><img src="../src/assets/badges/ai-fluency-creative.png" alt="Badge AI Fluency for creative work"></a><small>déc. 2026</small></li>
         </ul>
-        <p class="badges__by">Claude Academy (Anthropic)</p>
+        <p class="badges__by">Claude Academy · vérifiables en un clic</p>
       </div>
 
       <div>

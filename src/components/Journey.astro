@@ -1,5 +1,16 @@
 ---
-import { journey, ui, t, type Lang } from "../data/content";
+import { Image } from "astro:assets";
+import { journey, ui, t, type Badge, type Lang } from "../data/content";
+import claude101 from "../assets/badges/claude-101.png";
+import aiFluencyFoundations from "../assets/badges/ai-fluency-foundations.png";
+import aiFluencyCreative from "../assets/badges/ai-fluency-creative.png";
+
+// Official badge artwork, cut out from each public verification page.
+const badgeArt: Record<Badge["slug"], ImageMetadata> = {
+  "claude-101": claude101,
+  "ai-fluency-foundations": aiFluencyFoundations,
+  "ai-fluency-creative": aiFluencyCreative,
+};
 
 interface Props {
   lang: Lang;
@@ -39,8 +50,13 @@ const { lang } = Astro.props;
                         rel="noopener"
                         aria-label={`${b.name}, ${t(b.issued, lang)}. ${t(ui.verifyBadge, lang)} ${t(ui.newTab, lang)}`}
                       >
-                        <span class="badge__tri" aria-hidden="true" />
-                        <span class="badge__name">{b.name}</span>
+                        <Image
+                          src={badgeArt[b.slug]}
+                          alt=""
+                          width={240}
+                          class="badge__art"
+                          loading="lazy"
+                        />
                         <span class="badge__date">{t(b.issued, lang)}</span>
                         <span class="badge__verify" aria-hidden="true">{t(ui.verifyBadge, lang)} ↗</span>
                       </a>
@@ -146,42 +162,34 @@ const { lang } = Astro.props;
   }
 
   .step__badges {
-    margin-top: 14px;
+    margin-top: 16px;
     display: grid;
-    gap: 8px;
+    grid-template-columns: repeat(3, minmax(0, 150px));
+    gap: 18px;
   }
 
   .step__badges a {
     display: grid;
-    grid-template-columns: auto 1fr auto auto;
-    align-items: center;
-    gap: 12px;
-    min-height: 44px;
-    padding: 10px 14px;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    background: rgb(124 77 255 / 0.05);
-    transition: border-color 0.2s ease, background-color 0.2s ease;
+    justify-items: center;
+    gap: 8px;
+    padding: 6px 4px 10px;
+    border-radius: 12px;
+    text-align: center;
   }
 
-  .badge__tri {
-    width: 12px;
-    height: 10px;
-    background: linear-gradient(135deg, #e3d9ff, var(--violet));
-    clip-path: polygon(50% 0, 100% 100%, 0 100%);
-  }
-
-  .badge__name {
-    font-weight: 540;
-    color: var(--text);
+  .badge__art {
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 6px 16px rgb(0 0 0 / 0.35));
+    transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
   .badge__date,
   .badge__verify {
     font-family: var(--font-mono);
     font-size: 0.75rem;
+    line-height: 1.3;
     color: var(--text-3);
-    white-space: nowrap;
   }
 
   .badge__verify {
@@ -189,9 +197,14 @@ const { lang } = Astro.props;
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .step__badges a:hover {
-      border-color: var(--lilac);
-      background: rgb(124 77 255 / 0.1);
+    .step__badges a:hover .badge__art {
+      transform: translateY(-4px) rotate(-3deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .badge__art {
+      transition: none;
     }
   }
 
@@ -201,12 +214,9 @@ const { lang } = Astro.props;
   }
 
   @media (max-width: 560px) {
-    .step__badges a {
-      grid-template-columns: auto 1fr auto;
-    }
-
-    .badge__verify {
-      display: none;
+    .step__badges {
+      gap: 10px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
 

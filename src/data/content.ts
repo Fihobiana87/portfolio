@@ -176,23 +176,26 @@ export const visuals = [
   { key: "tourisme", caption: "Tourisme Challenge", sub: { fr: "Affiche", en: "Poster" } as Bi, alt: { fr: "Affiche de l'évènement Tourisme Challenge", en: "Tourisme Challenge event poster" } as Bi },
 ] as const;
 
-export type Badge = { name: string; issued: Bi; isoDate: string; url: string };
+export type Badge = { slug: "claude-101" | "ai-fluency-foundations" | "ai-fluency-creative"; name: string; issued: Bi; isoDate: string; url: string };
 
 // Claude Academy completion badges, each checked on its public verification page.
 export const badges: Badge[] = [
   {
+    slug: "ai-fluency-creative",
     name: "AI Fluency for creative work",
     issued: { fr: "déc. 2026", en: "Dec 2026" },
     isoDate: "2026-12-17",
     url: "https://academy.claude.com/verify/a258acd7323fb004d8954635fce677cc",
   },
   {
+    slug: "ai-fluency-foundations",
     name: "AI Fluency: Framework and foundations",
     issued: { fr: "sept. 2026", en: "Sep 2026" },
     isoDate: "2026-09-23",
     url: "https://academy.claude.com/verify/8d21bd75baa742fb425c9ea05b4147dc",
   },
   {
+    slug: "claude-101",
     name: "Claude 101",
     issued: { fr: "sept. 2026", en: "Sep 2026" },
     isoDate: "2026-09-21",
@@ -218,7 +221,7 @@ export const journey: Step[] = [
   },
   {
     period: { fr: "Sept. à déc. 2026", en: "Sep to Dec 2026" },
-    title: { fr: "Formation à l'IA, 3 badges", en: "AI training, 3 badges" },
+    title: { fr: "Badges maîtrise de l'IA", en: "AI fluency badges" },
     place: "Claude Academy (Anthropic)",
     kind: { fr: "Formation", en: "Education" },
     badges,
