@@ -176,7 +176,31 @@ export const visuals = [
   { key: "tourisme", caption: "Tourisme Challenge", sub: { fr: "Affiche", en: "Poster" } as Bi, alt: { fr: "Affiche de l'évènement Tourisme Challenge", en: "Tourisme Challenge event poster" } as Bi },
 ] as const;
 
-export type Step = { period: Bi; title: Bi; place: string; kind: Bi; items?: Bi[] };
+export type Badge = { name: string; issued: Bi; isoDate: string; url: string };
+
+// Claude Academy completion badges, each checked on its public verification page.
+export const badges: Badge[] = [
+  {
+    name: "AI Fluency for creative work",
+    issued: { fr: "déc. 2026", en: "Dec 2026" },
+    isoDate: "2026-12-17",
+    url: "https://academy.claude.com/verify/a258acd7323fb004d8954635fce677cc",
+  },
+  {
+    name: "AI Fluency: Framework and foundations",
+    issued: { fr: "sept. 2026", en: "Sep 2026" },
+    isoDate: "2026-09-23",
+    url: "https://academy.claude.com/verify/8d21bd75baa742fb425c9ea05b4147dc",
+  },
+  {
+    name: "Claude 101",
+    issued: { fr: "sept. 2026", en: "Sep 2026" },
+    isoDate: "2026-09-21",
+    url: "https://academy.claude.com/verify/192abb871cbcc7074b1644f3d89cb8a7",
+  },
+];
+
+export type Step = { period: Bi; title: Bi; place: string; kind: Bi; items?: Bi[]; badges?: Badge[] };
 
 // Most recent first.
 export const journey: Step[] = [
@@ -191,6 +215,13 @@ export const journey: Step[] = [
       { fr: "Suivi et optimisation des campagnes", en: "Tracked and optimised the campaigns" },
       { fr: "Conception du Dashboard SEO mensuel", en: "Built the monthly SEO Dashboard" },
     ],
+  },
+  {
+    period: { fr: "Sept. à déc. 2026", en: "Sep to Dec 2026" },
+    title: { fr: "Formation à l'IA, 3 badges", en: "AI training, 3 badges" },
+    place: "Claude Academy (Anthropic)",
+    kind: { fr: "Formation", en: "Education" },
+    badges,
   },
   {
     period: { fr: "Oct. 2025 à mars 2026", en: "Oct 2025 to Mar 2026" },
@@ -250,6 +281,7 @@ export const ui = {
   phone: { fr: "Téléphone", en: "Phone" },
   newTab: { fr: "(nouvel onglet)", en: "(new tab)" },
   top: { fr: "Haut de page", en: "Back to top" },
+  verifyBadge: { fr: "Vérifier le badge", en: "Verify the badge" },
   prismLabel: {
     fr: "Prisme de verre en 3D traversé par trois faisceaux : marketing, commerce et IA",
     en: "3D glass prism crossed by three beams: marketing, commerce and AI",

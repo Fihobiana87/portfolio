@@ -29,6 +29,25 @@ const { lang } = Astro.props;
                   ))}
                 </ul>
               )}
+              {s.badges && (
+                <ul class="step__badges">
+                  {s.badges.map((b) => (
+                    <li>
+                      <a
+                        href={b.url}
+                        target="_blank"
+                        rel="noopener"
+                        aria-label={`${b.name}, ${t(b.issued, lang)}. ${t(ui.verifyBadge, lang)} ${t(ui.newTab, lang)}`}
+                      >
+                        <span class="badge__tri" aria-hidden="true" />
+                        <span class="badge__name">{b.name}</span>
+                        <span class="badge__date">{t(b.issued, lang)}</span>
+                        <span class="badge__verify" aria-hidden="true">{t(ui.verifyBadge, lang)} ↗</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
             <p class="step__kind">{t(s.kind, lang)}</p>
           </li>
@@ -124,6 +143,71 @@ const { lang } = Astro.props;
     width: 8px;
     height: 1px;
     background: var(--lilac);
+  }
+
+  .step__badges {
+    margin-top: 14px;
+    display: grid;
+    gap: 8px;
+  }
+
+  .step__badges a {
+    display: grid;
+    grid-template-columns: auto 1fr auto auto;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 10px 14px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: rgb(124 77 255 / 0.05);
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+  }
+
+  .badge__tri {
+    width: 12px;
+    height: 10px;
+    background: linear-gradient(135deg, #e3d9ff, var(--violet));
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  }
+
+  .badge__name {
+    font-weight: 540;
+    color: var(--text);
+  }
+
+  .badge__date,
+  .badge__verify {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-3);
+    white-space: nowrap;
+  }
+
+  .badge__verify {
+    color: var(--lilac);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .step__badges a:hover {
+      border-color: var(--lilac);
+      background: rgb(124 77 255 / 0.1);
+    }
+  }
+
+  .step__badges a:focus-visible {
+    outline: 2px solid var(--lilac);
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 560px) {
+    .step__badges a {
+      grid-template-columns: auto 1fr auto;
+    }
+
+    .badge__verify {
+      display: none;
+    }
   }
 
   .step:first-child .step__period {
