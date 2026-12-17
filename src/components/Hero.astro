@@ -77,12 +77,25 @@ const { lang } = Astro.props;
 
   const boot = async (where: "worker" | "main") => {
     if (!stage || !canvas) return;
+    const live = () => requestAnimationFrame(() => stage.classList.add("is-live"));
+    const prism = await import("../scripts/prism");
+    if (where === "worker") {
+      try {
+        await prism.mountInWorker(canvas, stage);
+        return live();
+      } catch {
+        // The worker could not draw on this browser or GPU. The canvas was
+        // handed to it, so draw on a fresh one on the page instead.
+      }
+    }
     try {
-      const prism = await import("../scripts/prism");
-      await (where === "worker" ? prism.mountInWorker(canvas, stage) : prism.mountOnMain(canvas, stage));
-      requestAnimationFrame(() => stage.classList.add("is-live"));
-    } catch {
+      const fresh = canvas.cloneNode(false) as HTMLCanvasElement;
+      if (where === "worker") canvas.replaceWith(fresh);
+      await prism.mountOnMain(where === "worker" ? fresh : canvas, stage);
+      live();
+    } catch (err) {
       // The poster stays: the page never depends on WebGL.
+      console.warn("[prism] WebGL unavailable, keeping the poster:", err);
     }
   };
 
