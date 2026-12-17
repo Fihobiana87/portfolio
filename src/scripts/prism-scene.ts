@@ -102,18 +102,22 @@ function backdropTexture(bw: number, bh: number) {
       const a = alpha * gain;
       const g = ctx.createLinearGradient(X(x0), Y(y0), X(x1), Y(y1));
       if (mode === "in") {
+        // Eases off just before the glass so the three beams do not pile up
+        // into one hot spot where they meet.
         g.addColorStop(0, rgba(0));
         g.addColorStop(0.7, rgba(a));
-        g.addColorStop(1, rgba(a));
+        g.addColorStop(0.9, rgba(a * 0.75));
+        g.addColorStop(1, rgba(a * 0.3));
       } else if (mode === "out") {
         // Leaves the glass: no hard end inside the prism, long falloff outside.
         g.addColorStop(0, rgba(0));
-        g.addColorStop(0.1, rgba(a));
-        g.addColorStop(0.35, rgba(a));
+        g.addColorStop(0.08, rgba(a * 0.25));
+        g.addColorStop(0.2, rgba(a));
+        g.addColorStop(0.4, rgba(a));
         g.addColorStop(1, rgba(0));
       } else {
         g.addColorStop(0, rgba(0));
-        g.addColorStop(0.12, rgba(a));
+        g.addColorStop(0.22, rgba(a));
         g.addColorStop(0.55, rgba(a * 0.6));
         g.addColorStop(1, rgba(0));
       }
@@ -386,9 +390,11 @@ export async function createPrismScene(canvas: AnyCanvas, opts: SceneOptions): P
   // Coloured lights where the beams enter and leave: their highlights slide
   // along the bevels as the prism turns, the way a real prism catches light.
   const entryLight = new PointLight("#8a5cff", 4, 5, 1.8);
-  entryLight.position.set(-1.25, 0.05, 1.3);
+  entryLight.position.set(-1.6, 0.05, 0.15);
   const exitLight = new PointLight("#e3d9ff", 2.5, 5, 1.8);
-  exitLight.position.set(1.35, -0.1, 1.1);
+  // Beside and slightly behind the glass: it lights the bevels without
+  // mirroring back to the viewer as a hot spot.
+  exitLight.position.set(1.75, -0.1, -0.35);
   const rimLight = new PointLight("#b9a4ff", 1.4, 7, 2);
   rimLight.position.set(0.2, 2.2, -0.6);
   rig.add(entryLight, exitLight, rimLight);
@@ -457,10 +463,10 @@ export async function createPrismScene(canvas: AnyCanvas, opts: SceneOptions): P
     // The light breathes with the beams: slow, out of phase, never a flicker.
     const a = Math.sin(idle * 1.1);
     const b = Math.sin(idle * 0.8 + 1.3);
-    entryLight.intensity = 4 + a * 1.2;
-    exitLight.intensity = 2.5 + b * 0.8;
+    entryLight.intensity = 3 + a * 0.8;
+    exitLight.intensity = 1.8 + b * 0.5;
     entryLight.position.y = 0.05 + Math.sin(idle * 0.5) * 0.25;
-    exitLight.position.y = -0.1 + Math.cos(idle * 0.45) * 0.25;
+    exitLight.position.y = -0.1 + Math.cos(idle * 0.45) * 0.3;
     entryFlare.scale.setScalar(0.4 + a * 0.04);
     entryFlare.material.opacity = 0.3 + a * 0.08;
 
