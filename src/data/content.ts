@@ -115,6 +115,7 @@ export const projects: Project[] = [
     links: [
       { label: { fr: "Essayer la plateforme", en: "Try the platform" }, href: "https://nouvaka.razafindraibe-fihobiana877.workers.dev/" },
       { label: { fr: "Site vitrine", en: "Marketing site" }, href: "https://nouvaka.great-site.net" },
+      { label: { fr: "Page Facebook", en: "Facebook page" }, href: "https://www.facebook.com/profile.php?id=61591811446305" },
     ],
     image: "nouvaka",
     imageAlt: {
