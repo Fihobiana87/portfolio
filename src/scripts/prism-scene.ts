@@ -5,13 +5,11 @@
 // OffscreenCanvas, off the main thread) and on the page as a fallback.
 import {
   ACESFilmicToneMapping,
-  CanvasTexture,
   Color,
   ExtrudeGeometry,
   Group,
   MathUtils,
   Mesh,
-  MeshBasicMaterial,
   MeshPhysicalMaterial,
   PerspectiveCamera,
   PlaneGeometry,
@@ -20,94 +18,25 @@ import {
   ShaderMaterial,
   Shape,
   SRGBColorSpace,
-  type Texture,
+  Vector2,
+  Vector3,
   WebGLRenderer,
 } from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
 
 const BEAMS = ["#7c4dff", "#b9a4ff", "#f1ecff"];
-const OUT_BEAM = "#d6c9ff";
 const INK = "#0b0a12";
 
 type AnyCanvas = HTMLCanvasElement | OffscreenCanvas;
 
-function makeCanvas(w: number, h: number): AnyCanvas {
-  if (typeof OffscreenCanvas !== "undefined") return new OffscreenCanvas(w, h);
-  const c = document.createElement("canvas");
-  c.width = w;
-  c.height = h;
-  return c;
-}
+/** Light pulses: speed in world units per second, then length and offset per beam. */
+const PULSE_SPEED = 2.7;
+const PULSE_GAP = [8.2, 9.7, 11.3];
+const PULSE_START = [0.15, 0.5, 0.85];
 
-/**
- * Ink background, a faint violet glow, three incoming beams converging on the
- * prism's left face and one wider beam leaving on the right. Drawn in world
- * units (1 unit = PX pixels), centred on the prism.
- */
-function backdropTexture(bw: number, bh: number) {
-  const PX = 48;
-  const c = makeCanvas(bw * PX, bh * PX);
-  const ctx = c.getContext("2d") as CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
-  const X = (u: number) => (u + bw / 2) * PX;
-  const Y = (v: number) => (bh / 2 - v) * PX;
-
-  ctx.fillStyle = INK;
-  ctx.fillRect(0, 0, c.width, c.height);
-
-  const glow = ctx.createRadialGradient(X(0), Y(0), 0, X(0), Y(0), 4.5 * PX);
-  glow.addColorStop(0, "rgba(124, 77, 255, 0.16)");
-  glow.addColorStop(1, "rgba(124, 77, 255, 0)");
-  ctx.fillStyle = glow;
-  ctx.fillRect(0, 0, c.width, c.height);
-
-  const beam = (x0: number, y0: number, x1: number, y1: number, color: string, width: number, fadeAtStart: boolean) => {
-    for (const [w, alpha, blur] of [
-      [width * 3.2, 0.18, 22],
-      [width, 0.9, 8],
-      [width * 0.3, 1, 0],
-    ] as const) {
-      const g = ctx.createLinearGradient(X(x0), Y(y0), X(x1), Y(y1));
-      const col = new Color(color);
-      const rgba = (a: number) => `rgba(${(col.r * 255) | 0}, ${(col.g * 255) | 0}, ${(col.b * 255) | 0}, ${a})`;
-      if (fadeAtStart) {
-        g.addColorStop(0, rgba(0));
-        g.addColorStop(0.7, rgba(alpha));
-        g.addColorStop(1, rgba(alpha));
-      } else {
-        // Leaves the glass: no hard end inside the prism, long falloff outside.
-        g.addColorStop(0, rgba(0));
-        g.addColorStop(0.1, rgba(alpha));
-        g.addColorStop(0.35, rgba(alpha));
-        g.addColorStop(1, rgba(0));
-      }
-      ctx.save();
-      ctx.globalCompositeOperation = "lighter";
-      ctx.strokeStyle = g;
-      ctx.lineWidth = w * PX;
-      ctx.lineCap = "butt";
-      ctx.shadowColor = rgba(alpha);
-      ctx.shadowBlur = blur;
-      ctx.beginPath();
-      ctx.moveTo(X(x0), Y(y0));
-      ctx.lineTo(X(x1), Y(y1));
-      ctx.stroke();
-      ctx.restore();
-    }
-  };
-
-  // In: marketing, commerce, AI. They meet at the prism's left face.
-  BEAMS.forEach((color, i) => {
-    const y = (1 - i) * 0.6;
-    beam(-5.2, y * 3, -0.3, y * 0.08, color, 0.05, true);
-  });
-  // Out: one beam, wider and lighter.
-  beam(0, 0, 8.5, -0.2, OUT_BEAM, 0.11, false);
-
-  const tex = new CanvasTexture(c as OffscreenCanvas);
-  tex.colorSpace = SRGBColorSpace;
-  tex.anisotropy = 4;
-  return tex;
-}
+/** A pulse seen at distance `u` past the prism: sharp front, long tail. Mirrors `comet` in the shader. */
+const comet = (q: number) => Math.exp(-q * 7) * MathUtils.smoothstep(q, 0, 0.05);
 
 function prismGeometry() {
   // Equilateral triangle with rounded corners, extruded with a bevel.
@@ -138,50 +67,127 @@ function prismGeometry() {
     curveSegments: 16,
   });
   geo.center();
-  return geo;
+  // Smooth the rounded corners (they showed as facets), keep the real edges.
+  return toCreasedNormals(geo, 0.5);
 }
 
 /**
- * The backdrop with living light. One texture read and a few multiplies per
- * pixel, no post-processing:
- * - packets of brighter light flow along the beams, into the prism and out;
- * - the exit beam swings and brightens with the prism's angle, the way a real
- *   refracted ray follows the glass.
- * Only the light painted above the ink is boosted, so the background never moves.
+ * Ink background and living light, computed per pixel. There is no texture on
+ * purpose: Safari on iOS 16 cannot upload an OffscreenCanvas to WebGL, which
+ * left the prism alone in the dark.
+ *
+ * - Three beams (marketing, commerce, AI) meet at the glass. Each carries its
+ *   own pulses; a pulse that enters the prism comes out in its own colour.
+ * - The exit ray swings with the glass, and its colours spread as it turns.
+ * - A slow haze drifts through the glow, so the light looks like it is in air.
+ *
+ * Coordinates are world units centred on the prism.
  */
-function beamMaterial(map: Texture, width: number, pulse: boolean) {
+function lightMaterial(size: Vector2) {
   return new ShaderMaterial({
     uniforms: {
-      map: { value: map },
+      uSize: { value: size },
       uInk: { value: new Color(INK) },
+      uColors: { value: BEAMS.map((c) => new Color(c)) },
+      uGaps: { value: new Vector3(...PULSE_GAP) },
+      uPhase: { value: new Vector3() },
+      uLive: { value: 1 },
       uTime: { value: 0 },
-      uTurn: { value: 0 },
+      uSlope: { value: 0 },
+      uSpread: { value: 0 },
       uExit: { value: 1 },
-      uPulse: { value: pulse ? 1 : 0 },
-      uWidth: { value: width },
+      uHit: { value: 0 },
     },
     vertexShader: /* glsl */ `
-      varying vec2 vUv;
+      uniform vec2 uSize;
+      varying vec2 vPos;
       void main() {
-        vUv = uv;
+        vPos = (uv - 0.5) * uSize;
         gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
       }`,
     fragmentShader: /* glsl */ `
-      uniform sampler2D map;
       uniform vec3 uInk;
-      uniform float uTime, uTurn, uExit, uPulse, uWidth;
-      varying vec2 vUv;
+      uniform vec3 uColors[3];
+      uniform vec3 uGaps;
+      uniform vec3 uPhase;
+      uniform float uLive, uTime, uSlope, uSpread, uExit, uHit;
+      varying vec2 vPos;
+
+      float comet(float u, float gap, float phase) {
+        float q = fract(phase - u / gap);
+        return uLive * exp(-q * 7.0) * smoothstep(0.0, 0.05, q);
+      }
+
+      // Uneven flow along a ray, so it never looks like a flat stroke.
+      float flow(float u, float seed) {
+        float a = sin(u * 2.3 - uTime * 3.1 + seed);
+        float b = sin(u * 5.1 - uTime * 4.7 + seed * 2.7);
+        return 1.0 + uLive * (0.13 * a + 0.09 * b);
+      }
+
+      // d: distance to the axis, w: core width, p: pulse strength here.
+      vec3 ray(vec3 color, float d, float w, float p, float haze) {
+        float wide = w * (1.0 + 0.45 * p);
+        float core = exp(-(d * d) / (wide * wide));
+        float glow = 0.2 * exp(-d / (w * 2.2)) * (1.0 + 2.2 * p);
+        // The wide glow ignores the pulses: lit by them it would sweep the hero as a curtain.
+        float air = 0.022 * exp(-(d * d) / (w * w * 130.0)) * haze;
+        vec3 hot = mix(color, vec3(1.0), 0.5 * p * core);
+        vec3 halo = mix(color, uColors[0], 0.65); // every beam glows violet in the air
+        return hot * core * (0.8 + 1.5 * p) + halo * (glow * 1.3 + air * 1.5);
+      }
+
+      // In: from a point on the left to the face of the glass.
+      vec3 beamIn(vec3 color, float y, float gap, float phase, float seed, float haze) {
+        vec2 a = vec2(-5.2, y * 3.0);
+        vec2 b = vec2(-0.3, y * 0.08);
+        float len = distance(a, b);
+        vec2 dir = (b - a) / len;
+        vec2 r = vPos - a;
+        float s = dot(r, dir);
+        float d = abs(r.x * dir.y - r.y * dir.x);
+        float fade = smoothstep(0.0, 0.75, s / len) * (1.0 - smoothstep(len - 0.25, len + 0.15, s));
+        float u = s - len;
+        return ray(color, d, 0.032, comet(u, gap, phase), haze) * fade * flow(u, seed);
+      }
+
+      // Out: one strand per beam, fused near the glass, spreading with distance.
+      vec3 beamOut(vec3 color, float i, float gap, float phase, float seed, float haze) {
+        float x = vPos.x;
+        float slope = -0.024 + uSlope + i * uSpread;
+        float d = abs(vPos.y - x * slope);
+        float fade = smoothstep(0.0, 0.8, x) * (1.0 - smoothstep(2.6, 9.0, x));
+        return ray(color, d, 0.034 + 0.003 * x, comet(x, gap, phase), haze) * fade * flow(x, seed);
+      }
+
       void main() {
-        float x = (vUv.x - 0.5) * uWidth; // world units, 0 at the prism
-        float out_ = step(0.0, x);
-        vec2 uv = vUv;
-        uv.y += out_ * x * uTurn;          // exit ray follows the glass
-        vec3 light = max(texture2D(map, uv).rgb - uInk, 0.0);
-        // Packets travel left to right: into the prism, then out of it.
-        float packet = smoothstep(0.55, 1.0, sin(x * 1.6 - uTime * 2.4));
-        float gain = (1.0 + 0.45 * packet * uPulse) * mix(1.0, uExit, out_);
-        gl_FragColor = vec4(uInk + light * gain, 1.0);
+        float haze = 1.0 + 0.55
+          * sin(vPos.x * 1.1 - uTime * 0.35 + 1.6 * sin(vPos.y * 1.3 + uTime * 0.21))
+          * sin(vPos.y * 1.9 + uTime * 0.17 + 1.2 * sin(vPos.x * 0.8 - uTime * 0.13));
+
+        vec3 light = vec3(0.0);
+        if (vPos.x < 0.2) {
+          light += beamIn(uColors[0], 0.6, uGaps.x, uPhase.x, 0.0, haze);
+          light += beamIn(uColors[1], 0.0, uGaps.y, uPhase.y, 2.1, haze);
+          light += beamIn(uColors[2], -0.6, uGaps.z, uPhase.z, 4.2, haze);
+        }
+        if (vPos.x > 0.0) {
+          light += uExit * (
+            beamOut(uColors[0], -1.0, uGaps.x, uPhase.x, 0.0, haze) +
+            beamOut(uColors[1], 0.0, uGaps.y, uPhase.y, 2.1, haze) +
+            beamOut(uColors[2], 1.0, uGaps.z, uPhase.z, 4.2, haze));
+        }
+
+        // The air around the glass, and the glass lit from inside by each pulse.
+        float r2 = dot(vPos, vPos);
+        light += uColors[0] * (0.028 * exp(-r2 / 5.0) * haze + (0.01 + 0.09 * uHit) * exp(-r2 / 0.5));
+
+        // Soft shoulder: bright spots roll off to white instead of clipping.
+        light = 1.0 - exp(-light * 1.35);
+        gl_FragColor = vec4(uInk + light, 1.0);
         #include <colorspace_fragment>
+        // Half a step of noise hides the banding dark gradients get on 8-bit screens.
+        gl_FragColor.rgb += (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5) / 255.0;
       }`,
   });
 }
@@ -214,7 +220,7 @@ export type SceneOptions = {
 
 export type PrismScene = {
   resize: (width: number, height: number) => void;
-  /** Mouse position, -1..1 on both axes. */
+  /** Mouse or finger position, -1..1 on both axes. */
   pointer: (x: number, y: number) => void;
   /** Hero scroll progress, 0..1. */
   scroll: (progress: number) => void;
@@ -253,19 +259,16 @@ export async function createPrismScene(canvas: AnyCanvas, opts: SceneOptions): P
   const rig = new Group();
   scene.add(rig);
 
-  // The beams are painted into an opaque backdrop behind the prism. Opaque
-  // matters: three.js only refracts opaque objects through transmissive glass,
-  // so this is what lets the prism visibly bend the light.
-  const BW = 24;
-  const BH = 14;
-  const backdropTex = backdropTexture(BW, BH);
-  const backdropMat = beamMaterial(backdropTex, BW, !reduced);
-  const beams = backdropMat.uniforms;
-  const backdrop = new Mesh(new PlaneGeometry(BW, BH), backdropMat);
+  // The light lives on an opaque backdrop behind the prism. Opaque matters:
+  // three.js only refracts opaque objects through transmissive glass, so this
+  // is what lets the prism visibly bend the beams.
+  const size = new Vector2(24, 14);
+  const lightMat = lightMaterial(size);
+  const light = lightMat.uniforms;
+  light.uLive.value = reduced ? 0 : 1;
+  const backdrop = new Mesh(new PlaneGeometry(size.x, size.y), lightMat);
   backdrop.position.z = -1.6;
   rig.add(backdrop);
-
-  renderer.initTexture(backdropTex);
   await pause();
 
   const glass = new MeshPhysicalMaterial({
@@ -301,23 +304,38 @@ export async function createPrismScene(canvas: AnyCanvas, opts: SceneOptions): P
 
   // ------------------------------------------------------------ frame
   const input = { x: 0, y: 0, tx: 0, ty: 0, scroll: 0 };
-  const t0 = performance.now();
+  // Own clock: it stops with the loop, so the prism resumes where it was
+  // instead of jumping when the visitor scrolls back or reopens the tab.
+  let time = 0;
+  let last = 0;
   const render = (now: number) => {
-    const t = (now - t0) / 1000;
-    input.x += (input.tx - input.x) * 0.05;
-    input.y += (input.ty - input.y) * 0.05;
+    const dt = last ? Math.min((now - last) / 1000, 0.1) : 0;
+    last = now;
+    if (!reduced) time += dt;
+    // Same easing at 30, 60 or 120 Hz.
+    const ease = 1 - Math.exp(-dt * 3.1);
+    input.x += (input.tx - input.x) * ease;
+    input.y += (input.ty - input.y) * ease;
 
-    const idle = reduced ? 0 : t;
-    prism.rotation.y = Math.sin(idle * 0.22) * 0.55 + input.x * 0.35 + input.scroll * 1.1;
-    prism.rotation.x = Math.sin(idle * 0.17) * 0.12 + input.y * 0.2;
+    prism.rotation.y = Math.sin(time * 0.3) * 0.55 + input.x * 0.4 + input.scroll * 1.1;
+    prism.rotation.x = Math.sin(time * 0.23) * 0.12 + input.y * 0.14;
     prism.rotation.z = input.scroll * 0.35;
     rig.position.y = input.scroll * 0.9;
 
-    // Square of the cosine: brightest when the face meets the light head on.
-    const turn = prism.rotation.y;
-    beams.uTime.value = t;
-    beams.uTurn.value = MathUtils.clamp(turn, -1.2, 1.2) * 0.006;
-    beams.uExit.value = 0.78 + 0.32 * Math.cos(turn) ** 2;
+    // The exit ray follows the glass: it swings with both angles, its colours
+    // spread as the face turns away, and it is brightest seen head on.
+    const turn = MathUtils.clamp(prism.rotation.y, -1.2, 1.2);
+    light.uTime.value = time;
+    light.uSlope.value = turn * 0.13 - prism.rotation.x * 0.3;
+    light.uSpread.value = 0.016 + 0.04 * Math.abs(turn);
+    light.uExit.value = 0.7 + 0.35 * Math.cos(turn) ** 2;
+
+    // Where each pulse is, and how much light is inside the glass right now.
+    const phase = PULSE_GAP.map((gap, i) => ((time * PULSE_SPEED) / gap + PULSE_START[i]) % 1);
+    const hit = reduced ? 0 : phase.reduce((sum, q) => sum + comet(q), 0);
+    light.uPhase.value.fromArray(phase);
+    light.uHit.value = hit;
+    scene.environmentIntensity = 0.45 + 0.08 * hit;
 
     renderer.render(scene, camera);
   };
@@ -325,7 +343,17 @@ export async function createPrismScene(canvas: AnyCanvas, opts: SceneOptions): P
   // ------------------------------------------------------------ loop
   let frame = 0;
   let on = false;
+  let lost = false;
+  let dpr = opts.dpr;
+  let slow = 0;
   const loop = (now: number) => {
+    // Below 25 fps for a while, trade a little sharpness for smooth light.
+    slow = last && now - last > 40 ? slow + 1 : Math.max(0, slow - 2);
+    if (slow > 24 && dpr > 1) {
+      dpr = Math.max(1, dpr * 0.8);
+      slow = 0;
+      renderer.setPixelRatio(dpr);
+    }
     render(now);
     frame = raf(loop);
   };
@@ -335,17 +363,12 @@ export async function createPrismScene(canvas: AnyCanvas, opts: SceneOptions): P
   const stop = () => {
     caf(frame);
     frame = 0;
+    last = 0;
   };
-
-  await pause();
-  await renderer.compileAsync(scene, camera);
-  await pause();
-  render(performance.now());
 
   // Phones drop the WebGL context when memory runs short or the app goes to
   // the background. three.js restores its own state; the environment map is
   // a render target, so it has to be drawn again.
-  let lost = false;
   canvas.addEventListener("webglcontextlost", () => {
     lost = true;
     stop();
@@ -361,10 +384,16 @@ export async function createPrismScene(canvas: AnyCanvas, opts: SceneOptions): P
     opts.onContext?.(true);
   });
 
+  await pause();
+  await renderer.compileAsync(scene, camera);
+  await pause();
+  render(performance.now());
+
   return {
     resize(w, h) {
       resize(w, h);
-      if (reduced || !frame) render(performance.now());
+      // Resizing wipes the canvas: draw at once, or it blinks for a frame.
+      if (!lost) render(performance.now());
     },
     pointer(x, y) {
       input.tx = x;
@@ -372,7 +401,7 @@ export async function createPrismScene(canvas: AnyCanvas, opts: SceneOptions): P
     },
     scroll(p) {
       input.scroll = p;
-      if (reduced) render(performance.now());
+      if (reduced && !lost) render(performance.now());
     },
     active(next) {
       on = next;
@@ -384,10 +413,9 @@ export async function createPrismScene(canvas: AnyCanvas, opts: SceneOptions): P
       scene.traverse((o) => {
         if (o instanceof Mesh) {
           o.geometry.dispose();
-          (o.material as MeshBasicMaterial).dispose();
+          (o.material as ShaderMaterial | MeshPhysicalMaterial).dispose();
         }
       });
-      backdropTex.dispose();
       envRT.dispose();
       pmrem.dispose();
       renderer.dispose();

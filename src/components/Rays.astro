@@ -1,0 +1,32 @@
+---
+/** Beams of light behind a section. Colours: marketing, commerce, AI, as in the hero. */
+const COLORS = { marketing: "124 77 255", commerce: "185 164 255", ai: "241 236 255" };
+
+export type Ray = {
+  beam: "marketing" | "commerce" | "ai";
+  x: string;
+  y: string;
+  length: string;
+  angle: number;
+  /** Degrees the beam swings while the section scrolls by. */
+  sway?: number;
+  /** Seconds before its first pulse. */
+  wait?: number;
+};
+
+interface Props {
+  rays: Ray[];
+}
+const { rays } = Astro.props;
+---
+
+<div class="rays" data-seen data-swing aria-hidden="true">
+  {
+    rays.map((r) => (
+      <i
+        class="ray"
+        style={`${r.beam === "marketing" ? "--core:0.9;" : ""}--c:${COLORS[r.beam]};--x:${r.x};--y:${r.y};--len:${r.length};--a:${r.angle}deg;--sway:${r.sway ?? 3}deg;--wait:${r.wait ?? 0}s`}
+      />
+    ))
+  }
+</div>

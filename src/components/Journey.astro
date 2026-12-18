@@ -1,5 +1,6 @@
 ---
 import { Image } from "astro:assets";
+import Rays from "./Rays.astro";
 import { journey, ui, t, type Badge, type Lang } from "../data/content";
 import claude101 from "../assets/badges/claude-101.png";
 import aiFluencyFoundations from "../assets/badges/ai-fluency-foundations.png";
@@ -18,17 +19,28 @@ interface Props {
 const { lang } = Astro.props;
 ---
 
-<section class="section journey" id="parcours" aria-labelledby="journey-title">
+<section class="section journey lit" id="parcours" aria-labelledby="journey-title">
+  <Rays
+    rays={[
+      { beam: "commerce", x: "105%", y: "8%", length: "120%", angle: 150, wait: 1 },
+    ]}
+  />
   <div class="wrap">
     <div class="section-head">
       <h2 class="h2 reveal" id="journey-title">{t(ui.journeyTitle, lang)}</h2>
       <p class="label">{t(ui.journey, lang)}</p>
     </div>
 
-    <ol class="steps">
+    <div class="track" data-track>
+      <span class="track__beam" data-beam aria-hidden="true"></span>
+      <ol class="steps">
       {
         journey.map((s) => (
-          <li class="step reveal">
+          <li class="step reveal" data-step>
+            <svg class="step__node" viewBox="0 0 30 27" aria-hidden="true">
+              <path d="M15 3.5 27 24H3Z" />
+            </svg>
+            <div class:list={["step__pane", (s.items || s.badges) && "glass glass--smoke"]}>
             <p class="step__period">{t(s.period, lang)}</p>
             <div class="step__main">
               <h3 class="step__title">{t(s.title, lang)}</h3>
@@ -58,7 +70,7 @@ const { lang } = Astro.props;
                           loading="lazy"
                         />
                         <span class="badge__date">{t(b.issued, lang)}</span>
-                        <span class="badge__verify" aria-hidden="true">{t(ui.verifyBadge, lang)} ↗</span>
+                        <span class="badge__verify" aria-hidden="true">{t(ui.verifyBadge, lang)}&nbsp;↗</span>
                       </a>
                     </li>
                   ))}
@@ -66,56 +78,111 @@ const { lang } = Astro.props;
               )}
             </div>
             <p class="step__kind">{t(s.kind, lang)}</p>
+            </div>
           </li>
         ))
       }
-    </ol>
+      </ol>
+    </div>
   </div>
 </section>
 
+<script>
+  // A step lights up when the beam running down the timeline reaches it.
+  const lit = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        e.target.classList.toggle("is-lit", e.isIntersecting || e.boundingClientRect.top < 0);
+      }
+    },
+    { rootMargin: "0px 0px -38% 0px" },
+  );
+  document.querySelectorAll("[data-step]").forEach((el) => lit.observe(el));
+</script>
+
 <style>
-  .steps {
+  .track {
+    --node: 30px;
     position: relative;
-    border-top: 1px solid var(--line);
+  }
+
+  .steps {
+    display: grid;
+    gap: 22px;
+  }
+
+  /* The timeline is a beam: a faint path, and the light that travels it. */
+  .track::before,
+  .track__beam {
+    content: "";
+    position: absolute;
+    top: 30px;
+    bottom: 30px;
+    left: calc(var(--node) / 2 - 1px);
+    width: 2px;
+    border-radius: 2px;
+    background: var(--line-strong);
+  }
+
+  .track__beam {
+    background: linear-gradient(var(--violet), var(--lilac) 70%, #fff);
+    box-shadow:
+      0 0 12px rgb(124 77 255 / 0.8),
+      0 0 34px rgb(124 77 255 / 0.5);
+    transform-origin: top;
+    will-change: transform;
   }
 
   .step {
     position: relative;
+    z-index: 1;
     display: grid;
-    grid-template-columns: 13rem 1fr auto;
-    gap: 8px 32px;
+    grid-template-columns: var(--node) minmax(0, 1fr);
+    gap: 0 clamp(14px, 2.4vw, 30px);
+    align-items: start;
+  }
+
+  /* Each stop is a small prism on the beam. */
+  .step__node {
+    margin-top: 13px;
+    width: var(--node);
+    height: auto;
+    overflow: visible;
+    fill: #171329;
+    stroke: #4b4468;
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+    transition:
+      fill 0.5s var(--ease-out),
+      stroke 0.5s var(--ease-out),
+      filter 0.5s var(--ease-out),
+      scale 0.5s var(--ease-out);
+  }
+
+  .step:has(.glass) .step__node {
+    margin-top: 20px;
+  }
+
+  .step.is-lit .step__node {
+    fill: #5a33d6;
+    stroke: #e9e2ff;
+    filter: drop-shadow(0 0 9px rgb(124 77 255 / 0.95));
+    scale: 1.08;
+  }
+
+  /* Steps with something to show get a slab; the others rest on the beam. */
+  .step__pane {
+    --bevel: 7px;
+    --depth: 7px;
+    display: grid;
+    grid-template-columns: 12.5rem minmax(0, 1fr) auto;
+    gap: 8px 28px;
     align-items: baseline;
-    padding-block: 22px;
-    border-bottom: 1px solid var(--line);
+    padding: 14px clamp(20px, 2.4vw, 30px);
   }
 
-  /* A violet rule draws across each row as it enters the viewport. */
-  .step::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    bottom: -1px;
-    height: 1px;
-    width: 100%;
-    background: linear-gradient(90deg, var(--violet), rgb(124 77 255 / 0));
-    transform-origin: left;
-    transform: scaleX(0);
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    @supports (animation-timeline: view()) {
-      .step::after {
-        animation: draw linear both;
-        animation-timeline: view();
-        animation-range: entry 20% cover 45%;
-      }
-    }
-  }
-
-  @keyframes draw {
-    to {
-      transform: scaleX(1);
-    }
+  .step__pane.glass {
+    padding-block: 22px 26px;
   }
 
   .step__period,
@@ -169,6 +236,7 @@ const { lang } = Astro.props;
   }
 
   .step__badges a {
+    position: relative;
     display: grid;
     justify-items: center;
     gap: 8px;
@@ -220,12 +288,20 @@ const { lang } = Astro.props;
     }
   }
 
-  .step:first-child .step__period {
+  .step__period {
+    transition: color 0.5s var(--ease-out);
+  }
+
+  .step.is-lit .step__period {
     color: var(--lilac);
   }
 
   @media (max-width: 700px) {
-    .step {
+    .track {
+      --node: 22px;
+    }
+
+    .step__pane {
       grid-template-columns: 1fr auto;
     }
 
