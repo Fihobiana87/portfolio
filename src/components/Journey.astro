@@ -52,6 +52,24 @@ const { lang } = Astro.props;
                   ))}
                 </ul>
               )}
+              {s.articles && (
+                <div class="step__articles">
+                  <h4>{t(ui.articlesTitle, lang)}</h4>
+                  <ul>
+                    {s.articles.map((a) => (
+                      <li>
+                        <a href={a.href} target="_blank" rel="noopener">
+                          <span lang="fr">{a.title}</span>
+                          <span class="sr-only"> {t(ui.newTab, lang)}</span>
+                          <span aria-hidden="true">&nbsp;↗</span>
+                        </a>
+                        <span class="step__site">{a.site}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <p>{t(ui.articlesNote, lang)}</p>
+                </div>
+              )}
               {s.badges && (
                 <ul class="step__badges">
                   {s.badges.map((b) => (
@@ -226,6 +244,56 @@ const { lang } = Astro.props;
     width: 8px;
     height: 1px;
     background: var(--lilac);
+  }
+
+  .step__articles {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line-strong);
+    font-size: 0.9375rem;
+  }
+
+  .step__articles h4 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .step__articles ul {
+    margin-top: 8px;
+    display: grid;
+    gap: 4px;
+  }
+
+  .step__articles li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 12px;
+  }
+
+  .step__articles a {
+    padding-block: 4px;
+    color: var(--lilac);
+    text-decoration: underline;
+    text-decoration-color: rgb(185 164 255 / 0.4);
+    text-underline-offset: 4px;
+  }
+
+  .step__articles a:hover {
+    text-decoration-color: currentColor;
+  }
+
+  .step__site {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-3);
+  }
+
+  .step__articles p {
+    margin: 8px 0 0;
+    font-size: 0.875rem;
+    color: var(--text-2);
   }
 
   .step__badges {
