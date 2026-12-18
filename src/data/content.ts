@@ -92,9 +92,10 @@ export type Project = {
   kind: Bi;
   summary: Bi;
   detail?: Bi;
+  features?: { name: Bi; text: Bi }[];
   stack: string;
   links?: ProjectLink[];
-  image?: "nouvaka" | "madadocs" | "ekata";
+  image?: "nouvaka" | "dashboard" | "madadocs" | "ekata";
   imageAlt?: Bi;
 };
 
@@ -104,14 +105,40 @@ export const projects: Project[] = [
     name: "Nouvaka",
     kind: { fr: "Plateforme SaaS · créée et lancée", en: "SaaS platform · created and launched" },
     summary: {
-      fr: "On y crée un assistant IA (nom, ton, consignes) et on lui parle comme à un collègue, sans écrire de code.",
-      en: "You create an AI assistant (name, tone, instructions) and talk to it like a colleague, without writing code.",
+      fr: "Une plateforme pour créer sa propre équipe d'assistants IA, sans écrire de code. Chacun a son rôle, son ton et ses consignes, se souvient des échanges et travaille à partir de vos documents.",
+      en: "A platform for building your own team of AI assistants, without writing code. Each one has its role, tone and instructions, remembers past exchanges and works from your documents.",
     },
-    detail: {
-      fr: "L'historique des conversations est conservé, et chaque compte a ses propres crédits et données. Les outils connectés et le paiement en ligne ne sont pas encore disponibles.",
-      en: "Conversation history is kept, and each account has its own credits and data. Connected tools and online payment are not available yet.",
-    },
-    stack: "Assistants IA · Produit · Branding",
+    features: [
+      {
+        name: { fr: "Une mémoire", en: "A memory" },
+        text: {
+          fr: "Chaque conversation est conservée. On la reprend des jours plus tard, là où on l'avait laissée.",
+          en: "Every conversation is kept. You pick it up days later, right where you left it.",
+        },
+      },
+      {
+        name: { fr: "Une base de connaissances", en: "A knowledge base" },
+        text: {
+          fr: "On importe ses PDF, textes ou notes, et l'assistant y cherche les passages utiles avant de répondre.",
+          en: "You import PDFs, texts or notes, and the assistant finds the useful passages before it answers.",
+        },
+      },
+      {
+        name: { fr: "Le bon modèle, au meilleur coût", en: "The right model, at the best cost" },
+        text: {
+          fr: "Nouvaka choisit parmi les modèles d'IA adaptés à la tâche, en commençant par le plus économique.",
+          en: "Nouvaka picks among the AI models suited to the task, starting with the most economical.",
+        },
+      },
+      {
+        name: { fr: "La veille concurrentielle", en: "Competitive research" },
+        text: {
+          fr: "On confie à un assistant de recherche ses documents sur le marché : il compare les offres et en tire une synthèse.",
+          en: "You hand a research assistant your market documents: it compares the offers and writes a summary.",
+        },
+      },
+    ],
+    stack: "Branding · React · TypeScript · Supabase · Cloudflare Workers",
     links: [
       { label: { fr: "Essayer la plateforme", en: "Try the platform" }, href: "https://nouvaka.razafindraibe-fihobiana877.workers.dev/" },
       { label: { fr: "Site vitrine", en: "Marketing site" }, href: "https://nouvaka.great-site.net" },
@@ -132,10 +159,38 @@ export const projects: Project[] = [
       en: "A monthly SEO report a small-business owner can read in five minutes, written without jargon.",
     },
     detail: {
-      fr: "Le code est privé. L'outil fonctionne en développement mais n'est pas encore déployé publiquement.",
-      en: "The code is private. The tool works in development but is not publicly deployed yet.",
+      fr: "L'outil est en ligne, réservé aux clients et à l'équipe : on s'y connecte par un lien reçu par e-mail, sans mot de passe. Le code est privé.",
+      en: "The tool is live, for clients and the team only: you sign in with a link sent by email, no password. The code is private.",
     },
+    features: [
+      {
+        name: { fr: "Google et les IA", en: "Google and AI" },
+        text: {
+          fr: "Où le site apparaît dans Google, et si ChatGPT, Claude ou Perplexity peuvent le lire.",
+          en: "Where the site shows up in Google, and whether ChatGPT, Claude or Perplexity can read it.",
+        },
+      },
+      {
+        name: { fr: "Une note de santé sur 100", en: "A health score out of 100" },
+        text: {
+          fr: "Elle vient avec ce qui la ferait monter, et de combien de points.",
+          en: "It comes with what would raise it, and by how many points.",
+        },
+      },
+      {
+        name: { fr: "Les actions à faire", en: "What to do next" },
+        text: {
+          fr: "Par exemple les avis qui attendent une réponse, avec le temps à prévoir.",
+          en: "For example the reviews waiting for a reply, with the time to set aside.",
+        },
+      },
+    ],
     stack: "Next.js · TypeScript · Prisma · PostgreSQL · Google API",
+    image: "dashboard",
+    imageAlt: {
+      fr: "Page de connexion du Dashboard SEO : « Ce que votre visibilité en ligne vous rapporte. »",
+      en: "SEO Dashboard sign-in page, in French: \"What your online visibility brings you.\"",
+    },
   },
   {
     slug: "madadocs",

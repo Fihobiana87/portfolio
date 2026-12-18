@@ -1,6 +1,7 @@
 ---
 import { Image } from "astro:assets";
 import nouvaka from "../assets/nouvaka-platform-1.jpg";
+import dashboard from "../assets/dashboard-seo-1.jpg";
 import madadocs from "../assets/madadocs-1.jpg";
 import ekata from "../assets/e-kata-2.jpg";
 import ecreate from "../assets/photo-1.png";
@@ -13,7 +14,7 @@ interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
-const images = { nouvaka, madadocs, ekata };
+const images = { nouvaka, dashboard, madadocs, ekata };
 const visualImages = { ecreate, nouvaka: nouvakaVisual, tourisme };
 ---
 
@@ -42,6 +43,16 @@ const visualImages = { ecreate, nouvaka: nouvakaVisual, tourisme };
                 <h3 class="card__name">{p.name}</h3>
                 <p class="card__summary">{t(p.summary, lang)}</p>
                 {p.detail && <p class="card__detail">{t(p.detail, lang)}</p>}
+                {p.features && (
+                  <ul class="card__features">
+                    {p.features.map((f) => (
+                      <li>
+                        <h4>{t(f.name, lang)}</h4>
+                        <p>{t(f.text, lang)}</p>
+                      </li>
+                    ))}
+                  </ul>
+                )}
                 <p class="card__stack">{p.stack}</p>
                 {p.links && (
                   <ul class="card__links">
@@ -58,7 +69,7 @@ const visualImages = { ecreate, nouvaka: nouvakaVisual, tourisme };
                 )}
               </div>
 
-              {p.image ? (
+              {p.image && (
                 <div class="card__shot">
                   <Image
                     src={images[p.image]}
@@ -68,8 +79,6 @@ const visualImages = { ecreate, nouvaka: nouvakaVisual, tourisme };
                     loading="lazy"
                   />
                 </div>
-              ) : (
-                <div class="card__mark" aria-hidden="true">SEO</div>
               )}
             </article>
           </li>
@@ -172,6 +181,38 @@ const visualImages = { ecreate, nouvaka: nouvakaVisual, tourisme };
     text-wrap: pretty;
   }
 
+  .card__features {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 28px;
+    margin-top: 24px;
+  }
+
+  .card__features li {
+    padding-top: 14px;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .card__features h4 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .card__features p {
+    margin: 4px 0 0;
+    font-size: 0.9375rem;
+    color: var(--text-2);
+    text-wrap: pretty;
+  }
+
+  @container (max-width: 500px) {
+    .card__features {
+      grid-template-columns: 1fr;
+    }
+  }
+
   .card__stack {
     margin-top: 16px;
     font-family: var(--font-mono);
@@ -200,19 +241,6 @@ const visualImages = { ecreate, nouvaka: nouvakaVisual, tourisme };
   .card__shot :global(img) {
     width: 100%;
     height: auto;
-  }
-
-  .card__mark {
-    margin-top: auto;
-    font-size: 34cqi;
-    font-weight: 700;
-    font-variation-settings: "wdth" 125;
-    letter-spacing: -0.05em;
-    line-height: 0.8;
-    color: transparent;
-    -webkit-text-stroke: 1px rgb(185 164 255 / 0.4);
-    translate: calc(var(--tx, 0) * -18px) calc(var(--ty, 0) * -14px);
-    transition: translate 0.25s var(--ease-out);
   }
 
   /* ---------------------------------------------------------- visuals */
