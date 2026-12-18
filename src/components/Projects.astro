@@ -6,6 +6,7 @@ import ekata from "../assets/e-kata-2.jpg";
 import ecreate from "../assets/photo-1.png";
 import nouvakaVisual from "../assets/nouvaka-visual-1.jpg";
 import tourisme from "../assets/photo-4.jpg";
+import Rays from "./Rays.astro";
 import { projects, visuals, ui, t, type Lang } from "../data/content";
 
 interface Props {
@@ -16,7 +17,15 @@ const images = { nouvaka, madadocs, ekata };
 const visualImages = { ecreate, nouvaka: nouvakaVisual, tourisme };
 ---
 
-<section class="section projects" id="projets" aria-labelledby="projects-title">
+<section class="section projects lit" id="projets" aria-labelledby="projects-title">
+  <Rays
+    rays={[
+      { beam: "marketing", x: "-6%", y: "9%", length: "125%", angle: 24, wait: 0.6 },
+      { beam: "ai", x: "-6%", y: "15%", length: "125%", angle: 17, sway: 4, wait: 3.2 },
+      { beam: "commerce", x: "105%", y: "42%", length: "125%", angle: 157, sway: 4, wait: 2 },
+      { beam: "marketing", x: "-6%", y: "72%", length: "120%", angle: 14, sway: 5, wait: 4 },
+    ]}
+  />
   <div class="wrap">
     <div class="section-head">
       <h2 class="h2 reveal" id="projects-title">{t(ui.projectsTitle, lang)}</h2>
@@ -27,7 +36,7 @@ const visualImages = { ecreate, nouvaka: nouvakaVisual, tourisme };
       {
         projects.map((p) => (
           <li class={`card card--${p.slug} reveal`} data-tilt>
-            <article>
+            <article class="glass glass--smoke">
               <div class="card__text">
                 <p class="card__kind label">{t(p.kind, lang)}</p>
                 <h3 class="card__name">{p.name}</h3>
@@ -38,7 +47,7 @@ const visualImages = { ecreate, nouvaka: nouvakaVisual, tourisme };
                   <ul class="card__links">
                     {p.links.map((l) => (
                       <li>
-                        <a href={l.href} target="_blank" rel="noopener">
+                        <a class="btn btn-ghost btn-sm" href={l.href} target="_blank" rel="noopener">
                           {t(l.label, lang)}
                           <span class="sr-only"> {t(ui.newTab, lang)}</span>
                           <span class="arrow" aria-hidden="true">↗</span>
@@ -62,7 +71,6 @@ const visualImages = { ecreate, nouvaka: nouvakaVisual, tourisme };
               ) : (
                 <div class="card__mark" aria-hidden="true">SEO</div>
               )}
-              <span class="card__glare" aria-hidden="true" />
             </article>
           </li>
         ))
@@ -76,7 +84,7 @@ const visualImages = { ecreate, nouvaka: nouvakaVisual, tourisme };
           visuals.map((v) => (
             <li class={`visual visual--${v.key} reveal`}>
               <figure>
-                <div class="visual__frame">
+                <div class="visual__frame glass">
                   <Image
                     src={visualImages[v.key]}
                     alt={t(v.alt, lang)}
@@ -98,88 +106,31 @@ const visualImages = { ecreate, nouvaka: nouvakaVisual, tourisme };
   </div>
 </section>
 
-<script>
-  // Pointer tilt + moving glare on project cards. Mouse only, motion-safe.
-  const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (fine && !reduced) {
-    for (const card of document.querySelectorAll<HTMLElement>("[data-tilt]")) {
-      let raf = 0;
-      card.addEventListener("pointermove", (e) => {
-        const r = card.getBoundingClientRect();
-        const x = (e.clientX - r.left) / r.width;
-        const y = (e.clientY - r.top) / r.height;
-        cancelAnimationFrame(raf);
-        raf = requestAnimationFrame(() => {
-          card.style.setProperty("--rx", `${(0.5 - y) * 5}deg`);
-          card.style.setProperty("--ry", `${(x - 0.5) * 7}deg`);
-          card.style.setProperty("--gx", `${x * 100}%`);
-          card.style.setProperty("--gy", `${y * 100}%`);
-        });
-      });
-      card.addEventListener("pointerleave", () => {
-        cancelAnimationFrame(raf);
-        card.style.setProperty("--rx", "0deg");
-        card.style.setProperty("--ry", "0deg");
-      });
-    }
-  }
-</script>
-
 <style>
   .bento {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: 16px;
+    gap: 24px 18px;
   }
 
+  /* A slab of glass that leans towards the light; its edge shows the thickness. */
   .card {
-    --rx: 0deg;
-    --ry: 0deg;
-    --gx: 50%;
-    --gy: 0%;
     perspective: 1200px;
   }
 
   .card article {
-    position: relative;
+    --depth: 9px;
+    --bevel: 9px;
+    --reach: 480px;
+    --r: 22px;
     height: 100%;
     display: flex;
     flex-direction: column;
     gap: 28px;
-    padding: clamp(22px, 2.6vw, 36px);
-    border-radius: var(--radius);
-    background: linear-gradient(180deg, rgb(255 255 255 / 0.035), rgb(255 255 255 / 0.01)), var(--ink-2);
-    border: 1px solid var(--line);
-    overflow: hidden;
+    padding: clamp(24px, 2.8vw, 38px);
     container-type: inline-size;
-    transform: rotateX(var(--rx)) rotateY(var(--ry));
-    transform-style: preserve-3d;
-    transition:
-      transform 0.5s var(--ease-out),
-      border-color 0.3s var(--ease-out);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .card:hover article {
-      border-color: var(--line-strong);
-      transition:
-        transform 0.12s linear,
-        border-color 0.3s var(--ease-out);
-    }
-
-    .card:hover .card__glare {
-      opacity: 1;
-    }
-  }
-
-  .card__glare {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    opacity: 0;
-    background: radial-gradient(420px circle at var(--gx) var(--gy), rgb(185 164 255 / 0.12), transparent 60%);
-    transition: opacity 0.3s var(--ease-out);
+    transform: rotateX(calc(var(--ty, 0) * -5deg)) rotateY(calc(var(--tx, 0) * 7deg));
+    transition: transform 0.25s var(--ease-out);
   }
 
   .card--nouvaka {
@@ -231,34 +182,19 @@ const visualImages = { ecreate, nouvaka: nouvakaVisual, tourisme };
   .card__links {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px 24px;
-    margin-top: 18px;
+    gap: 12px;
+    margin-top: 20px;
   }
 
-  .card__links a {
-    display: inline-flex;
-    gap: 6px;
-    align-items: baseline;
-    padding-block: 6px;
-    font-weight: 560;
-    border-bottom: 1px solid rgb(185 164 255 / 0.35);
-    transition: border-color 0.2s var(--ease-out);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .card__links a:hover {
-      border-color: var(--lilac);
-    }
-  }
-
-  /* Screenshot sits in its own plane, a little in front of the card. */
+  /* Screenshot sits in its own plane, deeper in the glass: it drifts as the slab leans. */
   .card__shot {
     margin-top: auto;
     border-radius: var(--radius-sm);
     overflow: hidden;
     border: 1px solid var(--line-strong);
     box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.8);
-    transform: translateZ(24px);
+    translate: calc(var(--tx, 0) * -12px) calc(var(--ty, 0) * -10px);
+    transition: translate 0.25s var(--ease-out);
   }
 
   .card__shot :global(img) {
@@ -275,7 +211,8 @@ const visualImages = { ecreate, nouvaka: nouvakaVisual, tourisme };
     line-height: 0.8;
     color: transparent;
     -webkit-text-stroke: 1px rgb(185 164 255 / 0.4);
-    transform: translateZ(18px);
+    translate: calc(var(--tx, 0) * -18px) calc(var(--ty, 0) * -14px);
+    transition: translate 0.25s var(--ease-out);
   }
 
   /* ---------------------------------------------------------- visuals */
@@ -291,11 +228,10 @@ const visualImages = { ecreate, nouvaka: nouvakaVisual, tourisme };
   }
 
   .visual__frame {
+    --bevel: 8px;
+    --depth: 8px;
     aspect-ratio: 4 / 5;
-    border-radius: var(--radius);
     overflow: hidden;
-    border: 1px solid var(--line);
-    background: var(--ink-2);
   }
 
   .visual__frame :global(img) {
@@ -325,7 +261,7 @@ const visualImages = { ecreate, nouvaka: nouvakaVisual, tourisme };
     display: flex;
     justify-content: space-between;
     gap: 12px;
-    margin-top: 12px;
+    margin-top: 20px;
     font-size: 0.9375rem;
   }
 
@@ -349,6 +285,7 @@ const visualImages = { ecreate, nouvaka: nouvakaVisual, tourisme };
       scroll-snap-type: x mandatory;
       margin-inline: calc(-1 * var(--gutter));
       padding-inline: var(--gutter);
+      padding-bottom: 12px;
       scrollbar-width: none;
     }
 

@@ -70,29 +70,34 @@ const { lang } = Astro.props;
 </section>
 
 <script>
-  import { canDrawOffscreen, canRunPrism } from "../scripts/capability";
+  import { canDrawOffMain, hasFastWebGL, wantsPrism } from "../scripts/capability";
 
   const stage = document.querySelector<HTMLElement>("[data-prism-stage]");
-  const canvas = document.querySelector<HTMLCanvasElement>("[data-prism]");
+  let canvas = document.querySelector<HTMLCanvasElement>("[data-prism]");
 
-  const boot = async (where: "worker" | "main") => {
-    if (!stage || !canvas) return;
-    // If the GPU drops the context, the poster shows again until it is back.
-    const show = (ok: boolean) => requestAnimationFrame(() => stage.classList.toggle("is-live", ok));
+  // If the GPU drops the context, the poster shows again until it is back.
+  const show = (ok: boolean) => requestAnimationFrame(() => stage?.classList.toggle("is-live", ok));
+
+  const inWorker = async () => {
+    if (!stage || !canvas || !(await canDrawOffMain())) return false;
     try {
       const prism = await import("../scripts/prism");
-      if (where === "worker") {
-        try {
-          await prism.mountInWorker(canvas, stage, show);
-          return show(true);
-        } catch {
-          // The canvas now belongs to the dead worker: draw on a fresh one.
-          const fresh = canvas.cloneNode(false) as HTMLCanvasElement;
-          canvas.replaceWith(fresh);
-          await prism.mountOnMain(fresh, stage, show);
-          return show(true);
-        }
-      }
+      await prism.mountInWorker(canvas, stage, show);
+      show(true);
+      return true;
+    } catch {
+      // The canvas now belongs to the dead worker: the page needs a fresh one.
+      const fresh = canvas.cloneNode(false) as HTMLCanvasElement;
+      canvas.replaceWith(fresh);
+      canvas = fresh;
+      return false;
+    }
+  };
+
+  const onPage = async () => {
+    if (!stage || !canvas || !hasFastWebGL(document.createElement("canvas"))) return;
+    try {
+      const prism = await import("../scripts/prism");
       await prism.mountOnMain(canvas, stage, show);
       show(true);
     } catch (err) {
@@ -101,40 +106,34 @@ const { lang } = Astro.props;
     }
   };
 
-  const whenLoaded = (fn: () => void) =>
-    document.readyState === "complete" ? fn() : addEventListener("load", fn, { once: true });
+  // On the page itself, wait for the visitor's first sign of intent, or 4 s
+  // after load, so first interactions stay fast.
+  const onIntent = (fn: () => void) => {
+    const INTENT = ["pointermove", "pointerdown", "wheel", "scroll", "keydown", "touchstart"] as const;
+    let started = false;
+    let timer = 0;
+    const start = () => {
+      if (started) return;
+      started = true;
+      clearTimeout(timer);
+      INTENT.forEach((type) => removeEventListener(type, start));
+      if ("requestIdleCallback" in window) requestIdleCallback(fn, { timeout: 800 });
+      else setTimeout(fn, 50);
+    };
+    const arm = () => {
+      INTENT.forEach((type) => addEventListener(type, start, { once: true, passive: true }));
+      timer = window.setTimeout(start, 4000);
+    };
+    if (document.readyState === "complete") arm();
+    else addEventListener("load", arm, { once: true });
+  };
 
-  if (stage && canvas && canRunPrism()) {
-    const offMain =
-      typeof Worker !== "undefined" &&
-      typeof OffscreenCanvas !== "undefined" &&
-      "transferControlToOffscreen" in HTMLCanvasElement.prototype &&
-      canDrawOffscreen();
-
-    if (offMain) {
-      // Everything heavy runs in a worker, so it starts right away without
-      // competing with the page. The poster covers the few hundred ms of build.
-      void boot("worker");
-    } else {
-      // Older browsers build the scene on the main thread: wait for the
-      // visitor's first sign of intent, or 4 s, so first interactions stay fast.
-      const INTENT = ["pointermove", "pointerdown", "wheel", "scroll", "keydown", "touchstart"] as const;
-      let started = false;
-      let timer = 0;
-      const start = () => {
-        if (started) return;
-        started = true;
-        clearTimeout(timer);
-        INTENT.forEach((type) => removeEventListener(type, start));
-        const run = () => void boot("main");
-        if ("requestIdleCallback" in window) requestIdleCallback(run, { timeout: 800 });
-        else setTimeout(run, 50);
-      };
-      whenLoaded(() => {
-        INTENT.forEach((type) => addEventListener(type, start, { once: true, passive: true }));
-        timer = window.setTimeout(start, 4000);
-      });
-    }
+  // In a worker when the browser can: everything heavy stays off the page, so
+  // it starts right away. The poster covers the few hundred ms of build.
+  if (wantsPrism()) {
+    void inWorker().then((ok) => {
+      if (!ok) onIntent(() => void onPage());
+    });
   }
 </script>
 
@@ -148,7 +147,7 @@ const { lang } = Astro.props;
     isolation: isolate;
     background:
       radial-gradient(60% 55% at 72% 46%, rgb(124 77 255 / 0.16), transparent 70%),
-      radial-gradient(40% 40% at 10% 100%, rgb(124 77 255 / 0.07), transparent 70%);
+      radial-gradient(40% 26% at 10% 78%, rgb(124 77 255 / 0.07), transparent 70%);
   }
 
   /* --------------------------------------------------------------- stage */

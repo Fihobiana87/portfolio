@@ -1,4 +1,5 @@
 ---
+import Rays from "./Rays.astro";
 import { identity, ui, t, type Lang } from "../data/content";
 
 interface Props {
@@ -14,18 +15,26 @@ const channels = [
 ];
 ---
 
-<section class="section contact" id="contact" aria-labelledby="contact-title">
+<section class="section contact lit" id="contact" aria-labelledby="contact-title">
+  <!-- The three beams meet again, on the address. -->
+  <Rays
+    rays={[
+      { beam: "marketing", x: "108%", y: "2%", length: "110%", angle: 153, sway: 2 },
+      { beam: "commerce", x: "108%", y: "34%", length: "108%", angle: 168, sway: 2, wait: 0.8 },
+      { beam: "ai", x: "108%", y: "74%", length: "108%", angle: 187, sway: 2, wait: 1.6 },
+    ]}
+  />
   <div class="contact__glow" aria-hidden="true"></div>
   <div class="wrap">
     <p class="label">{t(ui.contact, lang)}</p>
     <h2 class="contact__title reveal" id="contact-title">{t(ui.contactTitle, lang)}</h2>
     <p class="contact__lede">{t(ui.contactLede, lang)}</p>
 
-    <div class="mail reveal">
+    <div class="mail glass glass--frost reveal">
       <a class="mail__link" href={`mailto:${identity.email}`}>
         {user}<wbr />@{domain}
       </a>
-      <button class="btn btn-ghost mail__copy" type="button" data-copy={identity.email} data-done={t(ui.copied, lang)} aria-label={t(ui.copyLabel, lang)}>
+      <button class="btn btn-primary mail__copy" type="button" data-copy={identity.email} data-done={t(ui.copied, lang)} aria-label={t(ui.copyLabel, lang)}>
         <span data-copy-text>{t(ui.copy, lang)}</span>
       </button>
       <span class="sr-only" role="status" aria-live="polite" data-copy-status></span>
@@ -33,9 +42,10 @@ const channels = [
 
     <ul class="channels">
       {
-        channels.map((c) => (
-          <li>
+        channels.map((c, i) => (
+          <li class="reveal" style={`--wait:${i * 0.07}s`}>
             <a
+              class="btn btn-ghost channel"
               href={c.href}
               target={c.external ? "_blank" : undefined}
               rel={c.external ? "noopener" : undefined}
@@ -79,12 +89,6 @@ const channels = [
 </script>
 
 <style>
-  .contact {
-    position: relative;
-    overflow: clip;
-    border-top: 1px solid var(--line);
-  }
-
   .contact__glow {
     position: absolute;
     inset: auto -10% -60% 30%;
@@ -117,7 +121,13 @@ const channels = [
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 16px 24px;
+    justify-content: space-between;
+    gap: 20px 24px;
+    --r: 24px;
+    --bevel: 9px;
+    --depth: 10px;
+    --reach: 480px;
+    padding: clamp(22px, 3.2vw, 40px) clamp(22px, 3.4vw, 44px);
   }
 
   .mail__link {
@@ -137,26 +147,26 @@ const channels = [
     }
   }
 
-  .mail__copy {
-    height: 40px;
-    padding-inline: 16px;
-    font-size: 0.875rem;
-  }
-
   .channels {
-    margin-top: clamp(48px, 7vw, 80px);
+    margin-top: 26px;
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    border-top: 1px solid var(--line);
+    gap: 20px 16px;
   }
 
-  .channels a {
-    display: flex;
+  .channel {
+    --r: 18px;
+    --bevel: 6px;
+    --depth: 7px;
+    --reach: 260px;
     flex-direction: column;
+    align-items: flex-start;
     gap: 6px;
-    padding: 20px 16px 20px 0;
+    width: 100%;
     height: 100%;
-    transition: color 0.2s var(--ease-out);
+    padding: 20px 22px 22px;
+    font-size: 1rem;
+    white-space: normal;
   }
 
   .channels__label {
@@ -164,7 +174,8 @@ const channels = [
     font-size: 0.75rem;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: var(--text-3);
+    font-weight: 500;
+    color: var(--lilac);
   }
 
   .channels__value {
@@ -178,8 +189,19 @@ const channels = [
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .channels li {
-      border-bottom: 1px solid var(--line);
+    .channel {
+      padding: 16px 15px 18px;
+      font-size: 0.875rem;
+    }
+
+    .channels__value {
+      white-space: nowrap;
+    }
+
+    .channel .arrow {
+      position: absolute;
+      top: 14px;
+      right: 16px;
     }
   }
 </style>

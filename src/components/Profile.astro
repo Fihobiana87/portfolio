@@ -1,6 +1,7 @@
 ---
 import { Image } from "astro:assets";
 import portrait from "../assets/photo-hero.png";
+import Rays from "./Rays.astro";
 import { profile, ui, t, type Lang } from "../data/content";
 
 interface Props {
@@ -9,9 +10,16 @@ interface Props {
 const { lang } = Astro.props;
 ---
 
-<section class="section profile" id="profil" aria-labelledby="profile-title">
+<section class="section profile lit" id="profil" aria-labelledby="profile-title">
+  <Rays
+    rays={[
+      { beam: "marketing", x: "104%", y: "22%", length: "120%", angle: 151 },
+      { beam: "commerce", x: "104%", y: "36%", length: "125%", angle: 160, sway: 4, wait: 1.4 },
+      { beam: "ai", x: "104%", y: "50%", length: "130%", angle: 169, sway: 5, wait: 2.8 },
+    ]}
+  />
   <div class="wrap profile__grid">
-    <figure class="portrait reveal">
+    <figure class="portrait glass reveal">
       <div class="portrait__halo" aria-hidden="true"></div>
       <Image
         src={portrait}
@@ -27,10 +35,10 @@ const { lang } = Astro.props;
       <h2 class="label" id="profile-title">{t(ui.profile, lang)}</h2>
       <p class="profile__statement reveal">{t(profile.statement, lang)}</p>
 
-      <dl class="facts">
+      <dl class="facts glass glass--frost reveal">
         {
           profile.facts.map((f) => (
-            <div class="fact reveal">
+            <div class="fact">
               <dt>{t(f.label, lang)}</dt>
               <dd>{t(f.value, lang)}</dd>
             </div>
@@ -50,14 +58,15 @@ const { lang } = Astro.props;
   }
 
   .portrait {
-    position: relative;
+    --depth: 10px;
+    --bevel: 9px;
+    background-color: var(--ink-2);
     justify-self: center;
     width: min(100%, 360px);
     aspect-ratio: 443 / 563;
-    border-radius: 999px 999px var(--radius) var(--radius);
+    /* A true half circle on top; percentages keep the bottom corners intact. */
+    border-radius: 50% 50% var(--radius) var(--radius) / 39.3% 39.3% var(--radius) var(--radius);
     overflow: hidden;
-    background: linear-gradient(180deg, var(--ink-3), var(--ink-2));
-    border: 1px solid var(--line);
   }
 
   .portrait__halo {
@@ -88,13 +97,22 @@ const { lang } = Astro.props;
     margin-top: clamp(36px, 5vw, 56px);
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0 32px;
-    border-top: 1px solid var(--line);
+    --r: 20px;
+    --bevel: 6px;
+    --depth: 7px;
+    --reach: 420px;
+    padding: 12px clamp(18px, 2.4vw, 30px);
+    column-gap: clamp(28px, 4vw, 52px);
   }
 
   .fact {
     padding-block: 18px;
-    border-bottom: 1px solid var(--line);
+  }
+
+  /* Lines engraved in the glass: a dark groove with a lit lower edge. */
+  .fact:nth-child(n + 3) {
+    border-top: 1px solid rgb(6 4 20 / 0.7);
+    box-shadow: inset 0 1px 0 rgb(185 164 255 / 0.16);
   }
 
   .fact dt {
@@ -102,12 +120,12 @@ const { lang } = Astro.props;
     font-size: 0.75rem;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: var(--text-3);
+    color: var(--lilac);
   }
 
   .fact dd {
     margin-top: 6px;
-    color: var(--text-2);
+    color: var(--text);
     font-size: 0.975rem;
   }
 
@@ -124,6 +142,11 @@ const { lang } = Astro.props;
   @media (max-width: 560px) {
     .facts {
       grid-template-columns: 1fr;
+    }
+
+    .fact + .fact {
+      border-top: 1px solid rgb(6 4 20 / 0.7);
+      box-shadow: inset 0 1px 0 rgb(185 164 255 / 0.16);
     }
   }
 </style>

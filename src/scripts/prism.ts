@@ -57,7 +57,7 @@ export function mountInWorker(
   canvas: HTMLCanvasElement,
   stage: HTMLElement,
   onContext: OnContext,
-  timeoutMs = 5000,
+  timeoutMs = 10000,
 ): Promise<void> {
   return new Promise((resolve, reject) => {
     let worker: Worker;
