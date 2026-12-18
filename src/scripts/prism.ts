@@ -15,8 +15,12 @@ type Sink = {
 
 function wire(stage: HTMLElement, sink: Sink) {
   const pointer = (e: PointerEvent) => {
-    if (e.pointerType !== "mouse") return;
+    // A finger turns the prism only when it starts on it; elsewhere it scrolls.
+    if (e.pointerType !== "mouse" && !stage.contains(e.target as Node)) return;
     sink.pointer((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1);
+  };
+  const release = (e: PointerEvent) => {
+    if (e.pointerType !== "mouse") sink.pointer(0, 0);
   };
   const scroll = () => sink.scroll(Math.min(Math.max(scrollY / (innerHeight * 0.9), 0), 1));
 
@@ -31,6 +35,8 @@ function wire(stage: HTMLElement, sink: Sink) {
   io.observe(stage);
   ro.observe(stage);
   addEventListener("pointermove", pointer, { passive: true });
+  addEventListener("pointerup", release, { passive: true });
+  addEventListener("pointercancel", release, { passive: true });
   addEventListener("scroll", scroll, { passive: true });
   document.addEventListener("visibilitychange", sync);
   scroll();

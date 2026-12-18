@@ -358,6 +358,8 @@ const { lang } = Astro.props;
       height: min(42vh, 330px);
       margin-top: 72px;
       z-index: 0;
+      /* Swipe sideways to turn the prism, up and down to scroll. */
+      touch-action: pan-y;
     }
 
     .hero__poster {
