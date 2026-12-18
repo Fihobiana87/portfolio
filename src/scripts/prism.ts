@@ -37,77 +37,85 @@ function wire(stage: HTMLElement, sink: Sink) {
   sync();
 }
 
-const isSmall = () => matchMedia("(max-width: 900px)").matches;
-// Sharpest image the GPU can comfortably hold: full 2x on desktop, 1.5x on phones.
-const dprFor = () => Math.min(devicePixelRatio, isSmall() ? 1.5 : 2);
+const dprFor = () => Math.min(devicePixelRatio, matchMedia("(max-width: 900px)").matches ? 1.5 : 1.75);
 const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+/** Shows or hides the live prism (the poster stays underneath). */
+export type OnContext = (ok: boolean) => void;
+
 /**
- * Resolves once the first frame is on screen. Rejects if the worker fails, or
- * has not drawn within `timeoutMs`, so the caller can fall back to the page.
+ * Resolves once the first frame is on screen. Rejects if the worker fails or
+ * stays silent, so the caller can fall back to the page on a fresh canvas.
  */
-export function mountInWorker(canvas: HTMLCanvasElement, stage: HTMLElement, timeoutMs = 4000): Promise<void> {
+export function mountInWorker(
+  canvas: HTMLCanvasElement,
+  stage: HTMLElement,
+  onContext: OnContext,
+  timeoutMs = 5000,
+): Promise<void> {
   return new Promise((resolve, reject) => {
-    const worker = new Worker(new URL("./prism.worker.ts", import.meta.url), { type: "module" });
-    const post = (m: ToWorker, transfer: Transferable[] = []) => worker.postMessage(m, transfer);
-    let settled = false;
-    const fail = (reason: string) => {
-      if (settled) return;
-      settled = true;
+    let worker: Worker;
+    let ready = false;
+    let timer = 0;
+    const fail = (why: string) => {
+      if (ready) return onContext(false);
       clearTimeout(timer);
-      worker.terminate();
-      console.warn(`[prism] worker unavailable, drawing on the page instead: ${reason}`);
-      reject(new Error(reason));
+      worker?.terminate();
+      console.warn("[prism] worker unavailable, drawing on the page instead:", why);
+      reject(new Error(why));
     };
-    const timer = setTimeout(() => fail(`no frame after ${timeoutMs} ms`), timeoutMs);
-
-    worker.onmessage = (e: MessageEvent<FromWorker>) => {
-      if (e.data.type === "ready") {
-        if (settled) return;
-        settled = true;
-        clearTimeout(timer);
-        // Input is wired only once the worker has proved it can draw.
-        wire(stage, {
-          resize: (width, height) => post({ type: "resize", width, height }),
-          pointer: (x, y) => post({ type: "pointer", x, y }),
-          scroll: (progress) => post({ type: "scroll", progress }),
-          active: (on) => post({ type: "active", on }),
-        });
-        resolve();
-      } else fail(e.data.message);
-    };
-    worker.onerror = (e) => fail(e.message || "worker script error");
-
-    let offscreen: OffscreenCanvas;
     try {
-      offscreen = canvas.transferControlToOffscreen();
+      worker = new Worker(new URL("./prism.worker.ts", import.meta.url), { type: "module" });
     } catch (err) {
       return fail(String(err));
     }
-    post(
-      {
-        type: "init",
-        canvas: offscreen,
-        width: stage.clientWidth,
-        height: stage.clientHeight,
-        dpr: dprFor(),
-        small: isSmall(),
-        reduced: reducedMotion(),
-      },
-      [offscreen],
-    );
+    const post = (m: ToWorker, transfer: Transferable[] = []) => worker.postMessage(m, transfer);
+
+    worker.onmessage = (e: MessageEvent<FromWorker>) => {
+      const m = e.data;
+      if (m.type === "context") return onContext(m.ok);
+      if (m.type === "error") return fail("WebGL could not start in the worker");
+      ready = true;
+      clearTimeout(timer);
+      wire(stage, {
+        resize: (width, height) => post({ type: "resize", width, height }),
+        pointer: (x, y) => post({ type: "pointer", x, y }),
+        scroll: (progress) => post({ type: "scroll", progress }),
+        active: (on) => post({ type: "active", on }),
+      });
+      resolve();
+    };
+    worker.onerror = () => fail("worker script error");
+    timer = window.setTimeout(() => fail("no answer in time"), timeoutMs);
+
+    try {
+      const offscreen = canvas.transferControlToOffscreen();
+      post(
+        {
+          type: "init",
+          canvas: offscreen,
+          width: stage.clientWidth,
+          height: stage.clientHeight,
+          dpr: dprFor(),
+          reduced: reducedMotion(),
+        },
+        [offscreen],
+      );
+    } catch (err) {
+      fail(String(err));
+    }
   });
 }
 
-export async function mountOnMain(canvas: HTMLCanvasElement, stage: HTMLElement): Promise<void> {
+export async function mountOnMain(canvas: HTMLCanvasElement, stage: HTMLElement, onContext: OnContext): Promise<void> {
   const { createPrismScene } = await import("./prism-scene");
   const scene = await createPrismScene(canvas, {
     width: stage.clientWidth,
     height: stage.clientHeight,
     dpr: dprFor(),
-    small: isSmall(),
     reduced: reducedMotion(),
     cooperative: true,
+    onContext,
   });
   wire(stage, scene);
 }
