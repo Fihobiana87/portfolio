@@ -258,23 +258,7 @@ export const badges: Badge[] = [
   },
 ];
 
-export type Article = { title: string; site: string; href: string };
-export type Step = { period: Bi; title: Bi; place: string; kind: Bi; items?: Bi[]; articles?: Article[]; badges?: Badge[] };
-
-// Written by Fihobiana at Nuklear (confirmed in chat) and published under the
-// team's or the client's signature: ui.articlesNote says so next to the links.
-export const articles: Article[] = [
-  {
-    title: "Landing page : les 10 éléments d'une page qui convertit",
-    site: "Nuklear",
-    href: "https://nuklear.io/fr/blog/landing-page-10-elements-page-qui-convertit",
-  },
-  {
-    title: "Nettoyage de gouttières : quand et comment le faire",
-    site: "Couvreur Richard",
-    href: "https://couvreur-richard.fr/article/nettoyage-gouttieres-quand-comment-le-faire/",
-  },
-];
+export type Step = { period: Bi; title: Bi; place: string; kind: Bi; items?: Bi[]; badges?: Badge[] };
 
 // Most recent first.
 export const journey: Step[] = [
@@ -285,13 +269,11 @@ export const journey: Step[] = [
     kind: { fr: "Stage", en: "Internship" },
     items: [
       { fr: "Rédaction d'articles optimisés SEO pour plusieurs clients", en: "Wrote SEO articles for several clients" },
-      { fr: "Étude des sujets populaires et des mots clés, pour répondre aux vraies questions des lecteurs", en: "Researched popular topics and keywords, to answer the questions readers really ask" },
       { fr: "Gestion des campagnes Meta Ads de plusieurs clients", en: "Managed Meta Ads campaigns for several clients" },
       { fr: "Création des visuels publicitaires", en: "Created the ad visuals" },
       { fr: "Suivi et optimisation des campagnes", en: "Tracked and optimised the campaigns" },
       { fr: "Conception du Dashboard SEO mensuel", en: "Built the monthly SEO Dashboard" },
     ],
-    articles,
   },
   {
     period: { fr: "Sept. à déc. 2026", en: "Sep to Dec 2026" },
@@ -358,11 +340,6 @@ export const ui = {
   phone: { fr: "Téléphone", en: "Phone" },
   newTab: { fr: "(nouvel onglet)", en: "(new tab)" },
   top: { fr: "Haut de page", en: "Back to top" },
-  articlesTitle: { fr: "Deux articles à lire", en: "Two articles to read (in French)" },
-  articlesNote: {
-    fr: "Rédigés chez Nuklear, publiés sous la signature de l'équipe ou du client.",
-    en: "Written at Nuklear, published under the team's or the client's name.",
-  },
   verifyBadge: { fr: "Vérifier le badge", en: "Verify the badge" },
   prismLabel: {
     fr: "Prisme de verre en 3D traversé par trois faisceaux : marketing, commerce et IA",
