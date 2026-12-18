@@ -70,29 +70,31 @@ const { lang } = Astro.props;
 </section>
 
 <script>
-  import { canRunPrism } from "../scripts/capability";
+  import { canDrawOffscreen, canRunPrism } from "../scripts/capability";
 
   const stage = document.querySelector<HTMLElement>("[data-prism-stage]");
   const canvas = document.querySelector<HTMLCanvasElement>("[data-prism]");
 
   const boot = async (where: "worker" | "main") => {
     if (!stage || !canvas) return;
-    const live = () => requestAnimationFrame(() => stage.classList.add("is-live"));
-    const prism = await import("../scripts/prism");
-    if (where === "worker") {
-      try {
-        await prism.mountInWorker(canvas, stage);
-        return live();
-      } catch {
-        // The worker could not draw on this browser or GPU. The canvas was
-        // handed to it, so draw on a fresh one on the page instead.
-      }
-    }
+    // If the GPU drops the context, the poster shows again until it is back.
+    const show = (ok: boolean) => requestAnimationFrame(() => stage.classList.toggle("is-live", ok));
     try {
-      const fresh = canvas.cloneNode(false) as HTMLCanvasElement;
-      if (where === "worker") canvas.replaceWith(fresh);
-      await prism.mountOnMain(where === "worker" ? fresh : canvas, stage);
-      live();
+      const prism = await import("../scripts/prism");
+      if (where === "worker") {
+        try {
+          await prism.mountInWorker(canvas, stage, show);
+          return show(true);
+        } catch {
+          // The canvas now belongs to the dead worker: draw on a fresh one.
+          const fresh = canvas.cloneNode(false) as HTMLCanvasElement;
+          canvas.replaceWith(fresh);
+          await prism.mountOnMain(fresh, stage, show);
+          return show(true);
+        }
+      }
+      await prism.mountOnMain(canvas, stage, show);
+      show(true);
     } catch (err) {
       // The poster stays: the page never depends on WebGL.
       console.warn("[prism] WebGL unavailable, keeping the poster:", err);
@@ -106,7 +108,8 @@ const { lang } = Astro.props;
     const offMain =
       typeof Worker !== "undefined" &&
       typeof OffscreenCanvas !== "undefined" &&
-      "transferControlToOffscreen" in HTMLCanvasElement.prototype;
+      "transferControlToOffscreen" in HTMLCanvasElement.prototype &&
+      canDrawOffscreen();
 
     if (offMain) {
       // Everything heavy runs in a worker, so it starts right away without
