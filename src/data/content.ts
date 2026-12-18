@@ -56,8 +56,8 @@ export const profile = {
     {
       label: { fr: "Marketing", en: "Marketing" },
       value: {
-        fr: "SEO, campagnes Meta Ads, stratégie de contenu, réseaux sociaux",
-        en: "SEO, Meta Ads campaigns, content strategy, social media",
+        fr: "Rédaction web SEO, mots clés, campagnes Meta Ads, réseaux sociaux. Outils : GA4, Search Console",
+        en: "SEO copywriting, keyword research, Meta Ads campaigns, social media. Tools: GA4, Search Console",
       },
     },
     {
@@ -268,6 +268,7 @@ export const journey: Step[] = [
     place: "Nuklear",
     kind: { fr: "Stage", en: "Internship" },
     items: [
+      { fr: "Rédaction d'articles optimisés SEO pour plusieurs clients", en: "Wrote SEO articles for several clients" },
       { fr: "Gestion des campagnes Meta Ads de plusieurs clients", en: "Managed Meta Ads campaigns for several clients" },
       { fr: "Création des visuels publicitaires", en: "Created the ad visuals" },
       { fr: "Suivi et optimisation des campagnes", en: "Tracked and optimised the campaigns" },
@@ -349,7 +350,7 @@ export const ui = {
     en: "Fihobiana Razafindraibe | Digital marketing, commerce and AI",
   },
   metaDescription: {
-    fr: "Portfolio de Fihobiana Razafindraibe, à Madagascar : Nouvaka, MadaDocs, E-Kata, et un stage chez Nuklear (campagnes Meta Ads, visuels, dashboard SEO). Marketing digital, commerce et IA.",
-    en: "Portfolio of Fihobiana Razafindraibe, based in Madagascar: Nouvaka, MadaDocs, E-Kata, and an internship at Nuklear (Meta Ads campaigns, visuals, SEO dashboard). Digital marketing, commerce and AI.",
+    fr: "Portfolio de Fihobiana Razafindraibe, à Madagascar : Nouvaka, MadaDocs, E-Kata, et un stage chez Nuklear (articles SEO, campagnes Meta Ads, dashboard SEO). Marketing digital, commerce et IA.",
+    en: "Portfolio of Fihobiana Razafindraibe, based in Madagascar: Nouvaka, MadaDocs, E-Kata, and an internship at Nuklear (SEO articles, Meta Ads campaigns, SEO dashboard). Digital marketing, commerce and AI.",
   },
 };
